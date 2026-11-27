@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心電図500問ドック｜心電図 判読問題集（全500問）</title>
+<style>
+  :root{
+    --navy:#173A5E; --navy2:#0F2A46; --coral:#F26076; --pink:#D94F70;
+    --cream:#FBF3E6; --paper:#FFFDF8; --ink:#22303C; --sub:#5A6B7A;
+    --line:#D9CFBC; --good:#1C7C43; --bad:#C0392B;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  [hidden]{display:none !important;}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+    background:var(--cream); color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:18px 14px 40px;}
+  .screen{display:none; opacity:0; transform:translateY(8px); transition:opacity .45s ease, transform .45s ease;}
+  .screen.on{display:block; opacity:1; transform:none;}
+  .brand{display:flex; align-items:center; gap:8px; justify-content:center; margin:6px 0 14px;}
+  .brand .dot{width:11px; height:11px; border-radius:50%; background:var(--coral);}
+  .brand span{font-size:12px; letter-spacing:.28em; color:var(--sub); font-weight:700;}
+
+  /* ---------- スタート ---------- */
+  .hero{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:28px 22px 24px; text-align:center; box-shadow:0 2px 10px rgba(23,58,94,.07);}
+  .hero h1{font-size:32px; color:var(--navy); letter-spacing:.1em; font-weight:800;}
+  .hero h1 .accent{color:var(--coral);}
+  .hero .sub{margin-top:8px; font-size:14px; color:var(--sub); letter-spacing:.08em;}
+  .hero .ecgline{margin:18px auto 4px; width:82%;}
+  .steps{margin:18px 0 4px; text-align:left;}
+  .steps li{list-style:none; display:flex; gap:10px; align-items:flex-start; padding:9px 2px; border-top:1px dashed var(--line); font-size:14px; line-height:1.55;}
+  .steps li:first-child{border-top:none;}
+  .steps .n{flex:0 0 24px; height:24px; border-radius:50%; background:var(--navy); color:#fff; font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+  .steps b{color:var(--navy);}
+  .btn{
+    display:block; width:100%; border:none; cursor:pointer; text-align:center;
+    background:var(--coral); color:#fff; font-size:17px; font-weight:800; letter-spacing:.06em;
+    padding:15px 18px; border-radius:999px; margin-top:14px;
+    box-shadow:0 4px 14px rgba(242,96,118,.35); transition:transform .15s ease, box-shadow .15s ease;
+    text-decoration:none; font-family:inherit;
+  }
+  .btn:active{transform:scale(.985);}
+  .btn.navy{background:var(--navy); box-shadow:0 4px 14px rgba(23,58,94,.3);}
+  .btn.ghost{background:#fff; color:var(--navy); border:1.5px solid var(--navy); box-shadow:none;}
+  .btn.small{font-size:13px; padding:10px 14px; font-weight:700;}
+  .btn:disabled{opacity:.45; cursor:default; box-shadow:none;}
+  .btn .bsub{display:block; font-size:12px; font-weight:700; opacity:.85; letter-spacing:.02em; margin-top:2px;}
+  .progline{margin-top:16px; font-size:13px; color:var(--navy); font-weight:700; background:#F4F8FB; border:1px solid #C9D8E6; border-radius:10px; padding:10px 12px; line-height:1.6;}
+  .note{margin-top:14px; font-size:11.5px; color:var(--sub); line-height:1.7; text-align:left;}
+  .note b{color:var(--ink);}
+
+  /* ---------- クイズ ---------- */
+  .qhead{display:flex; align-items:baseline; justify-content:space-between; margin:2px 2px 8px;}
+  .qhead .qno{font-size:15px; font-weight:800; color:var(--navy); letter-spacing:.05em;}
+  .qhead .qcount{font-size:12px; color:var(--sub);}
+  .bar{height:8px; background:#EFE6D2; border-radius:99px; overflow:hidden; margin-bottom:14px;}
+  .bar i{display:block; height:100%; width:0; background:linear-gradient(90deg, var(--navy), var(--coral)); border-radius:99px; transition:width .5s ease;}
+  .qcard{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px 14px 18px; box-shadow:0 2px 10px rgba(23,58,94,.07);}
+  .wavebox{border:1px solid #E3D9C6; border-radius:8px; overflow:auto; background:#fff; -webkit-overflow-scrolling:touch;}
+  .wavebox img{display:block; width:100%; height:auto;}
+  .wavebox.zoom img{width:210%; max-width:none;}
+  .zoomrow{display:flex; justify-content:flex-end; margin-top:6px;}
+  .zoombtn{font-size:12px; color:var(--navy); background:#EFF4F9; border:1px solid #C9D8E6; border-radius:99px; padding:5px 12px; cursor:pointer; font-weight:700;}
+  .ask{font-size:15px; font-weight:800; color:var(--navy); margin:12px 2px 10px; line-height:1.55;}
+  .multitag{display:inline-block; font-size:11px; font-weight:800; color:#fff; background:var(--pink); border-radius:4px; padding:2px 8px; letter-spacing:.06em; vertical-align:2px; margin-left:8px;}
+  .choices{display:flex; flex-direction:column; gap:9px;}
+  .choice{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer;
+    background:#fff; border:1.5px solid #C9D8E6; border-radius:10px; padding:13px 14px;
+    font-size:15px; color:var(--ink); font-family:inherit; transition:border-color .15s, background .15s, transform .1s; line-height:1.5;
+  }
+  .choice .cnum{flex:0 0 24px; height:24px; border-radius:50%; border:1.5px solid var(--navy); color:var(--navy); font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+  .choice:active{transform:scale(.99);}
+  .choice.picked{border-color:var(--coral); background:#FFF3F4;}
+  .choice.picked .cnum{background:var(--coral); border-color:var(--coral); color:#fff;}
+  .choice.correct{border-color:var(--good); background:#EDF7F0;}
+  .choice.correct .cnum{background:var(--good); border-color:var(--good); color:#fff;}
+  .choice.wrong{border-color:var(--bad); background:#FBF0EE;}
+  .choice.wrong .cnum{background:var(--bad); border-color:var(--bad); color:#fff;}
+  .choice:disabled{cursor:default;}
+  .casebox{background:#F4F8FB; border:1px solid #C9D8E6; border-radius:10px; padding:11px 13px 12px; margin-bottom:12px;}
+  .casebox .clabel{font-size:11px; font-weight:800; letter-spacing:.2em; color:var(--navy); margin-bottom:5px;}
+  .casebox p{font-size:15px; line-height:1.7;}
+  .explain{margin-top:16px; border-top:1px dashed var(--line); padding-top:14px;}
+  .explain .exres{font-size:16px; font-weight:800; margin:0 2px 2px; line-height:1.5;}
+  .explain .exres.ok{color:var(--good);}
+  .explain .exres.ng{color:var(--bad);}
+  .explain .exres small{display:block; font-size:12.5px; font-weight:600; color:var(--sub); margin-top:3px;}
+  .explain .exans{font-size:14.5px; line-height:1.65; margin:8px 2px 0;}
+  .explain .exans b{color:var(--navy);}
+
+  /* ---------- 診断書 ---------- */
+  .cert{
+    background:var(--paper); border:2px solid var(--navy); border-radius:6px; padding:6px;
+    box-shadow:0 4px 18px rgba(23,58,94,.12);
+  }
+  .cert-in{border:1px solid var(--navy); border-radius:3px; padding:22px 18px 20px; position:relative;}
+  .cert .clinic{text-align:center; font-size:11px; letter-spacing:.34em; color:var(--sub); font-weight:700;}
+  .cert h2{text-align:center; font-size:27px; letter-spacing:.42em; color:var(--navy); font-weight:800; margin:8px 0 2px; text-indent:.42em;}
+  .cert .en{text-align:center; font-size:10px; letter-spacing:.3em; color:var(--sub); margin-bottom:14px;}
+  .cert .meta{display:flex; justify-content:space-between; font-size:11.5px; color:var(--sub); border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:7px 2px; margin-bottom:16px;}
+  .verdict{display:flex; align-items:center; gap:16px; margin-bottom:6px;}
+  .scorebox{flex:1;}
+  .scorebox .slabel{font-size:11px; font-weight:800; letter-spacing:.22em; color:var(--pink);}
+  .scorebox .score{font-size:44px; font-weight:800; color:var(--navy); line-height:1.1;}
+  .scorebox .score small{font-size:19px; color:var(--sub); font-weight:700;}
+  .scorebox .comment{font-size:13px; line-height:1.65; color:var(--ink); margin-top:4px;}
+  .stamp{
+    flex:0 0 86px; height:86px; border:3px solid var(--coral); border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:var(--coral); transform:rotate(-8deg); background:rgba(242,96,118,.05);
+  }
+  .stamp .r1{font-size:10px; letter-spacing:.24em; font-weight:700;}
+  .stamp .r2{font-size:34px; font-weight:800; line-height:1.05;}
+  .stamp .r3{font-size:9px; letter-spacing:.14em; font-weight:700;}
+  .secttl{font-size:12px; font-weight:800; letter-spacing:.22em; color:var(--navy); border-bottom:2px solid var(--navy); padding-bottom:5px; margin:20px 0 12px;}
+  .qlist{border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  .qlist .qrow{display:flex; align-items:center; gap:9px; padding:8px 11px; font-size:13px; border-top:1px solid #EFE7D6; background:#fff;}
+  .qlist .qrow:first-child{border-top:none;}
+  .qlist .mark{flex:0 0 20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#fff;}
+  .qlist .mark.ok{background:var(--good);}
+  .qlist .mark.ng{background:var(--bad);}
+  .qlist .qname{flex:1; line-height:1.45;}
+  .qlist .qname small{display:block; color:var(--sub); font-size:11px;}
+  .qlist .qname small.mine{color:var(--bad);}
+  .certfoot{margin-top:16px; font-size:10.5px; color:var(--sub); line-height:1.75; border-top:1px solid var(--line); padding-top:10px;}
+  .again{margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- スタート -->
+  <section class="screen on" id="scr-start">
+    <div class="brand"><span class="dot"></span><span>ECG 500 DOCK</span><span class="dot"></span></div>
+    <div class="hero">
+      <h1>心電図<span class="accent">500問</span>ドック</h1>
+      <p class="sub">心電図 判読ドック ｜ 全500問</p>
+      <svg class="ecgline" viewBox="0 0 300 40" fill="none" aria-hidden="true">
+        <path d="M0 22 H70 l6-10 7 22 5-12 H120 l6-10 7 22 5-12 H175 l6-14 8 28 5-14 H235 l6-10 7 22 5-12 H300" stroke="#F26076" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <ul class="steps">
+        <li><span class="n">1</span><span><b>受ける</b>　波形を見て、選択肢から当てはまるものを選びます。答えるたびに正解が出ます。複数選択の問題もあります。</span></li>
+        <li><span class="n">2</span><span><b>診断書が出る</b>　20問ごとに、正解数と判定を診断書の形で発行します。</span></li>
+        <li><span class="n">3</span><span><b>解き直す</b>　間違えた問題は記録され、あとからまとめて解き直せます。進み具合はこの端末に保存されます。</span></li>
+      </ul>
+      <div class="progline" id="prog-line" hidden></div>
+      <button class="btn" id="btn-seq">順番どおりに解く（20問）</button>
+      <button class="btn navy" id="btn-random">ランダム20問</button>
+      <button class="btn ghost" id="btn-wrong">間違えた問題だけ解く</button>
+      <button class="btn ghost small" id="btn-reset">記録をリセットする</button>
+      <p class="note">
+        問題・波形・正解は、問題集『心電図問題500問』の掲載内容と解答キーに基づきます。波形は同書に掲載された実物の画像です。<br>
+        <b>これは学習用の判読チェックで、医療診断ではありません。</b>
+      </p>
+    </div>
+  </section>
+
+  <!-- クイズ -->
+  <section class="screen" id="scr-quiz">
+    <div class="qhead">
+      <span class="qno" id="q-no">問題 1</span>
+      <span class="qcount" id="q-count">1 / 20</span>
+    </div>
+    <div class="bar"><i id="q-bar"></i></div>
+    <div class="qcard">
+      <div class="casebox" id="q-casebox" hidden>
+        <div class="clabel">症例・条件</div>
+        <p id="q-case"></p>
+      </div>
+      <div class="wavebox" id="wave-box"><img id="q-img" alt="心電図波形"></div>
+      <div class="zoomrow"><button class="zoombtn" id="btn-zoom">波形を拡大する</button></div>
+      <p class="ask" id="q-ask">当てはまるものを1つ選んでください。</p>
+      <div class="choices" id="q-choices"></div>
+      <button class="btn navy" id="btn-answer" hidden>回答する</button>
+      <div class="explain" id="q-explain" hidden>
+        <p class="exres" id="ex-res"></p>
+        <p class="exans" id="ex-ans"></p>
+        <button class="btn" id="btn-next">次の問題へ</button>
+      </div>
+    </div>
+    <button class="btn ghost small again" id="btn-quit">中断してスタートに戻る</button>
+  </section>
+
+  <!-- 結果＝診断書 -->
+  <section class="screen" id="scr-result">
+    <div class="cert">
+      <div class="cert-in">
+        <p class="clinic">心電図500問ドック</p>
+        <h2>診断書</h2>
+        <p class="en">ECG READING CHECK — RESULT</p>
+        <div class="meta">
+          <span id="cert-no">No. ----</span>
+          <span id="cert-date">発行日：----</span>
+        </div>
+
+        <div class="verdict">
+          <div class="scorebox">
+            <p class="slabel" id="res-mode">今回の結果</p>
+            <p class="score"><span id="res-score">-</span><small id="res-total"> / 20問 正解</small></p>
+            <p class="comment" id="res-comment"></p>
+          </div>
+          <div class="stamp">
+            <span class="r1">判定</span>
+            <span class="r2" id="res-rank">-</span>
+            <span class="r3">500問ドック</span>
+          </div>
+        </div>
+
+        <p class="secttl">問ごとの結果</p>
+        <div class="qlist" id="res-qlist"></div>
+
+        <p class="certfoot" id="cert-foot"></p>
+      </div>
+    </div>
+    <button class="btn again" id="btn-retry-wrong" hidden>間違えた問題だけ解き直す</button>
+    <button class="btn navy again" id="btn-next-set" hidden>次の20問へ進む</button>
+    <button class="btn ghost again" id="btn-home">スタートに戻る</button>
+  </section>
+
+</div>
+
+<script>
+const DATA = {"questions":[{"n":1,"case":"10 歳男性。","choices":["正常","非特異的ST 変化","ＱＴ延長","右室負荷"],"answer":[0],"img":"q001.webp"},{"n":2,"case":"","choices":["正常","左室高電位","右軸偏位","左軸偏位"],"answer":[0],"img":"q002.webp"},{"n":3,"case":"","choices":["右軸偏位","左脚ブロック","左右電極のつけ間違え","心房粗動"],"answer":[0],"img":"q003.webp"},{"n":4,"case":"","choices":["左軸偏位","右軸偏位","左右電極のつけ間違え","異常Q 波"],"answer":[2],"img":"q004.webp"},{"n":5,"case":"","choices":["交流障害","アーチファクト","心室細動","接触不良"],"answer":[3],"img":"q005.webp"},{"n":6,"case":"","choices":["完全右脚ブロック","巨大陰性T 波","完全房室ブロック","左脚ブロック"],"answer":[3],"img":"q006.webp"},{"n":7,"case":"","choices":["心筋虚血","低カリウム血症","高カリウム血症","拡張型心筋症","心尖部肥大型心筋症"],"answer":[4],"img":"q007.webp"},{"n":8,"case":"","choices":["急性下壁梗塞","陳旧性下壁梗塞","前壁虚血","前壁梗塞","左室肥大"],"answer":[0],"img":"q008.webp"},{"n":9,"case":"20 歳代男性。検診。","choices":["前壁中隔梗塞","急性心膜炎","心筋炎","Brugada 症候群","早期再分極"],"answer":[4],"img":"q009.webp"},{"n":10,"case":"","choices":["前壁虚血","下壁虚血","左室肥大","ジギタリス効果","非特異的ST-T 変化"],"answer":[2],"img":"q010.webp"},{"n":11,"case":"","choices":["時計方向回転","反時計方向回転","肢誘導低電位","左脚ブロック","右室肥大"],"answer":[2],"img":"q011.webp"},{"n":12,"case":"パーキンソン病で神経内科通院中。","choices":["心室細動","心房粗動","高度房室ブロック","左右電極の付け間違い","筋電図"],"answer":[4],"img":"q012.webp"},{"n":13,"case":"","choices":["心室頻拍","心房細動","心房粗動","洞頻脈","発作性心房頻拍"],"answer":[3],"img":"q013.webp"},{"n":14,"case":"","choices":["洞頻脈","心房期外収縮","心室頻拍","右室肥大","左脚ブロック"],"answer":[0],"img":"q014.webp"},{"n":15,"case":"","choices":["移動性ペースメーカー","洞房ブロック","心房期外収縮","洞不整脈","洞停止"],"answer":[3],"img":"q015.webp"},{"n":16,"case":"","choices":["移動性ペースメーカ","心室期外収縮","心房期外収縮","洞不整脈","房室接合部調律"],"answer":[0],"img":"q016.webp"},{"n":17,"case":"","choices":["洞調律","房室接合部調律","心房細動","移動性ペースメーカ","異所性心房調律"],"answer":[4],"img":"q017.webp"},{"n":18,"case":"","choices":["洞調律","等頻度房室解離","心房頻拍","移動性ペースメーカ","異所性心房調律"],"answer":[1],"img":"q018.webp"},{"n":19,"case":"","choices":["洞調律","上室頻拍","心房頻拍","促進房室接合部調律","異所性心房調律"],"answer":[3],"img":"q019.webp"},{"n":20,"case":"","choices":["心房中隔欠損症","僧帽弁狭窄症","肺動脈弁狭窄症","三尖弁閉鎖不全症","突発性肺動脈性肺高血圧症"],"answer":[1],"img":"q020.webp"},{"n":21,"case":"","choices":["肺動脈弁狭窄症","肥大型心筋症","狭心症","高血圧性疾患","突発性肺動脈性肺高血圧症"],"answer":[4],"img":"q021.webp"},{"n":22,"case":"","choices":["肥大型心筋症","僧帽弁狭窄症","心房中隔欠損症","肺動脈弁狭窄症","三尖弁閉鎖不全症"],"answer":[0],"img":"q022.webp"},{"n":23,"case":"","choices":["正常","S1S2S3 バターン","ニ枝ブロック","左右電極の付け間違い","低電位"],"answer":[1],"img":"q023.webp"},{"n":24,"case":"","choices":["心房粗動","右房負荷","心房頻拍","異所性心房調律","洞不整脈"],"answer":[1],"img":"q024.webp"},{"n":25,"case":"","choices":["左脚ブロック","不完全右脚ブロック","心房細動","BRUGADA 症候群","房室ブロック"],"answer":[1],"img":"q025.webp"},{"n":26,"case":"","choices":["デルタ波","左軸偏位","右脚ブロック","左脚ブロック","左脚前枝ブロック"],"answer":[2],"img":"q026.webp"},{"n":27,"case":"","choices":["完全右脚ブロック","右軸偏位","左軸偏位","左脚ブロック"],"answer":[0],"img":"q027.webp"},{"n":28,"case":"","choices":["デルタ波","不完全右脚ブロック","心房細動","左脚ブロック","房室ブロック"],"answer":[3],"img":"q028.webp"},{"n":29,"case":"","choices":["右軸偏位","左脚前枝ブロック","完全右脚ブロック","左脚ブロック","心室ペーシング"],"answer":[0],"img":"q029.webp"},{"n":30,"case":"","choices":["左脚前枝ブロック","左脚後枝ブロック","左脚ブロック","右房負荷","三枝ブロック"],"answer":[0],"img":"q030.webp"},{"n":31,"case":"","choices":["BRUGADA 症候群(Coved 型)","イプシロン波","三枝ブロック","左脚後枝ブロック","促進心室固有調律"],"answer":[2],"img":"q031.webp"},{"n":32,"case":"","choices":["洞頻脈","心房粗動","洞停止","心室頻拍","心室細動"],"answer":[2],"img":"q032.webp"},{"n":33,"case":"","choices":["心房頻拍","洞停止","発作性房室ブロック","2 度房室ブロック","徐脈頻脈症候群"],"answer":[2],"img":"q033.webp"},{"n":34,"case":"","choices":["発作性上室性頻拍","洞徐脈","発作性房室ブロック","洞不全症候群","心室頻拍"],"answer":[3],"img":"q034.webp"},{"n":35,"case":"","choices":["心房センシング・心室センシング","心房センシング・心室ペ-シング","心房ペーシンク・心室センシング","心房ペーシング・心室ペーシング","房室順次ペーシング"],"answer":[2],"img":"q035.webp"},{"n":36,"case":"","choices":["右室ペーシング","左室ペーシング","心房ペーシング","ペーシング不全","センシング不全"],"answer":[0],"img":"q036.webp"},{"n":37,"case":"","choices":["心房は自己脈の波形、心室はペーシング波形","心房はペーシング波形、心室は自己脈の波形","心室は右室心尖部からのペーシング波形","心室は右室流出路からのペーシング波形","心室は右室中隔からのペーシング波形"],"answer":[2],"img":"q037.webp"},{"n":38,"case":"","choices":["心房センシング不全","心室センシング不全","心房ペーシング不全","心室ペーシング不全","心室期外収縮の頻発"],"answer":[3],"img":"q038.webp"},{"n":39,"case":"","choices":["心室頻担","心房粗動","完全房室ブロック","ST 上昇","洞停止"],"answer":[2],"img":"q039.webp"},{"n":40,"case":"","choices":["心室頻拍","補充調律","完全房室ブロック","QT 延長","1 度房室ブロック"],"answer":[4],"img":"q040.webp"},{"n":41,"case":"","choices":["1 度房室ブロック","左房拡大","ＱＴ延長","心室性期外収縮"],"answer":[2],"img":"q041.webp"},{"n":42,"case":"","choices":["心房期外収縮","洞停止","完全房室ブロック","洞房ブロック","2 度房室ブロック"],"answer":[4],"img":"q042.webp"},{"n":43,"case":"","choices":["洞徐脈","心房頻拍","Wenckebach 型2 度房室ブロック","2 : 1 房室ブロック","完全房室ブロック"],"answer":[4],"img":"q043.webp"},{"n":44,"case":"","choices":["1 度房室ブロック","洞房ブロック","心房期外収縮","完全房室ブロック","2 度房室ブロック"],"answer":[2],"img":"q044.webp"},{"n":45,"case":"","choices":["洞停止","心房細動","Mobitz Ⅱ型2 度房室ブロック","非伝導性心房期外収縮","WENCKEBACH 型2 度房室ブロックプ"],"answer":[3],"img":"q045.webp"},{"n":46,"case":"","choices":["心房期外収縮","心室期外収縮","心房頻拍","左脚ブロック","洞停止"],"answer":[0],"img":"q046.webp"},{"n":47,"case":"","choices":["上室補充収縮","心房期外収縮","心室期外収縮","心房細動","Wenckebach 型2 度房室プロック"],"answer":[1],"img":"q047.webp"},{"n":48,"case":"","choices":["洞頻脈","心房頻拍","心房細動","房室結節リエントリー頻拍","房室回帰頻拍"],"answer":[3],"img":"q048.webp"},{"n":49,"case":"","choices":["心房細動","心房頻拍","心房粗動","房室回帰頻拍","房室結節リエントリー頻拍"],"answer":[3],"img":"q049.webp"},{"n":50,"case":"","choices":["洞調律","洞頻脈","心房頻拍","心房粗動","心房細動"],"answer":[2],"img":"q050.webp"},{"n":51,"case":"","choices":["心房粗動","心房頻拍","心房細動","心室頻拍","洞頻脈"],"answer":[0],"img":"q051.webp"},{"n":52,"case":"","choices":["洞頻脈","心室頻拍","発作性上室頻拍","心房粗動","房室回帰頻拍"],"answer":[3],"img":"q052.webp"},{"n":53,"case":"","choices":["心房細動","心房頻拍","心房粗動","発作性上室頻拍","洞頻脈"],"answer":[2],"img":"q053.webp"},{"n":54,"case":"","choices":["心房頻拍","心房細動","心房粗動(通常型)","心房粗動(非通常型)","洞頻脈"],"answer":[3],"img":"q054.webp"},{"n":55,"case":"","choices":["洞徐脈","心房頻拍","心房細動","心室頻拍","心室細動"],"answer":[2],"img":"q055.webp"},{"n":56,"case":"","choices":["洞徐脈","心房停止","心房期外収縮","心室固有調律","心房細動"],"answer":[4],"img":"q056.webp"},{"n":57,"case":"","choices":["心房細動","心房粗動","心室頻拍","心室細動","発作性心房頻拍"],"answer":[0],"img":"q057.webp"},{"n":58,"case":"","choices":["心房頻拍","心室頻拍","心房細動","洞頻脈","心房期外収縮"],"answer":[2],"img":"q058.webp"},{"n":59,"case":"","choices":["洞徐脈","アーチファクト","左脚ブロック","完全房室ブロック","心房粗動"],"answer":[3],"img":"q059.webp"},{"n":60,"case":"","choices":["洞頻脈","心房頻拍","発作性心房頻拍","心房細動","心室頻拍"],"answer":[4],"img":"q060.webp"},{"n":61,"case":"","choices":["心室頻拍","心室細動","心房粗動","心房細動","洞頻脈"],"answer":[0],"img":"q061.webp"},{"n":62,"case":"し失神後の救急搬送。失神の原因としてまず疑う所見は？？","choices":["洞不全症候群","房室ブロック","徐脈頻脈症候群","多形性心室頻拍","単形住心室頻拍"],"answer":[3],"img":"q062.webp"},{"n":63,"case":"","choices":["心房期外収縮","洞徐脈","心房細動","心室期外収縮","房室ブロック"],"answer":[3],"img":"q063.webp"},{"n":64,"case":"","choices":["心室頻拍","副収縮","心房粗動","心室期外収縮(ニ段脈)","心房期外収縮"],"answer":[3],"img":"q064.webp"},{"n":65,"case":"","choices":["非持続性心室頻拍","副収縮","発作性心房粗動","右脚ブロック","心房期外収縮"],"answer":[0],"img":"q065.webp"},{"n":66,"case":"","choices":["心室頻拍","副収縮","心房粗動","心室期外収縮(ニ段脈)","心房期外収縮"],"answer":[0],"img":"q066.webp"},{"n":67,"case":"運動負荷試験で頻拍誘発。","choices":["心室頻拍","WPＷ症候群","心房粗動","心房細動","心室細動"],"answer":[0],"img":"q067.webp"},{"n":68,"case":"10 代。二年前から運動時の動悸。","choices":["心房細動","心室期外収縮(二段脈)","副収縮","二方向性心室頻拍","変行伝導を伴う心房頻拍"],"answer":[3],"img":"q068.webp"},{"n":69,"case":"","choices":["心房期外収縮","副収縮","心房粗動","促進心室固有調律","左脚ブロック"],"answer":[3],"img":"q069.webp"},{"n":70,"case":"","choices":["単形性心室頻拍","torsade de pointes","心房粗動","心房頻拍","心房期外収縮"],"answer":[1],"img":"q070.webp"},{"n":71,"case":"矢印以降の心電図波形は？？","choices":["心室細動","心房細動","歯磨き心室頻拍","上室頻拍","交流障害"],"answer":[0],"img":"q071.webp"},{"n":72,"case":"","choices":["単形性心室頻拍","torsade de pointes","心室細動","多形性心室頻拍","心室期外収縮"],"answer":[2],"img":"q072.webp"},{"n":73,"case":"","choices":["心房細動","心室細動","電極の脱落","上室頻拍","交流障害"],"answer":[1],"img":"q073.webp"},{"n":74,"case":"","choices":["心室期外収縮","torsade de pointes","右房負荷","右脚ブロック","QT 短絡"],"answer":[1],"img":"q074.webp"},{"n":75,"case":"","choices":["Brugada 症候群","QT 延長症候群","右脚ブロック","心房期外収縮","WPW 症候群(A 型)"],"answer":[4],"img":"q075.webp"},{"n":76,"case":"","choices":["WPW 症候群(A 型)","心室補充調律","右脚ブロック","左脚後枝ブロック","心房期外収縮"],"answer":[0],"img":"q076.webp"},{"n":77,"case":"","choices":["洞調律+右脚ブロック","心房細動+ WPW 症候群(B 型)","心房粗動十左脚ブロック","心房細動+左脚ブロック","心房細動+変行伝導"],"answer":[1],"img":"q077.webp"},{"n":78,"case":"","choices":["右脚ブロック","左脚ブロック","ＷＰＷ症候群A 型","ＷＰＷ症候群Ｂ型","ＷＰＷ症候群Ⅽ型"],"answer":[3],"img":"q078.webp"},{"n":79,"case":"","choices":["右室拡大","LGL 症候群","ＷＰＷ症候群A 型","ＷＰＷ症候群Ｂ型","ＷＰＷ症候群Ⅽ型"],"answer":[3],"img":"q079.webp"},{"n":80,"case":"","choices":["右室拡大","LGL 症候群","ＷＰＷ症候群A 型","ＷＰＷ症候群Ｂ型","ＷＰＷ症候群Ⅽ型"],"answer":[4],"img":"q080.webp"},{"n":81,"case":"術後トルサードポアンがあり蘇生。","choices":["左脚前枝ブロック+右脚ブロック+ QT 延長","左脚後枝ブロック+右脚ブロック+ QT 延長","左脚前枝ブロック十Brugada 型心電図十QT 延長","左脚前枝ブロック十Brugada 型心電図","左脚後枝ブロック+Brugada 型心電図"],"answer":[0],"img":"q081.webp"},{"n":82,"case":"心房細動を徐拍化する目的で、ジギタリスとβ遮断薬、アミオダロンが投与されていたが、自宅で失神した。","choices":["完全房室ブロック","発作性高度房室ブロック","急性心筋梗塞","先天性QT 延長症候群","薬剤性QT 延長症候群"],"answer":[4],"img":"q082.webp"},{"n":83,"case":"","choices":["急性心筋梗塞","早期再分極(J 波)症候群","高度房室ブロック","高カリウム血症","QT 短縮症候群"],"answer":[4],"img":"q083.webp"},{"n":84,"case":"","choices":["Brugada 症候群","急性心筋梗塞","急性心筋梗塞","急性心筋炎","冠攣縮性狭心症"],"answer":[0],"img":"q084.webp"},{"n":85,"case":"","choices":["左脚ブロック","Brugada 症候群(Coved 型)","Brugada 症候群(saddleback 型)","ＱＴ短絡","下壁誘導ST 上昇"],"answer":[1],"img":"q085.webp"},{"n":86,"case":"","choices":["Brugada 症候群(coved 型)","Brugada 症候群(saddleback 型)","急性前壁中隔梗塞","急性心膜炎","QT 延長症候群"],"answer":[1],"img":"q086.webp"},{"n":87,"case":"","choices":["Brugada 症候群","急性前壁梗塞","急性心膜炎","左室肥大","早期再分極"],"answer":[1],"img":"q087.webp"},{"n":88,"case":"","choices":["Brugada 症候群","急性前壁梗塞","陳旧性前壁梗塞","左室肥大","左脚ブロック"],"answer":[1],"img":"q088.webp"},{"n":89,"case":"","choices":["急性前壁梗塞","急性下壁梗塞","急性側壁梗塞","2 度房室ブロック","頻脈性不整脈"],"answer":[1],"img":"q089.webp"},{"n":90,"case":"","choices":["急性前壁梗塞","急性下壁梗塞","急性側壁梗塞","2 度房室ブロック","頻脈性不整脈"],"answer":[2],"img":"q090.webp"},{"n":91,"case":"","choices":["陳旧性前壁梗塞","陳旧性下壁梗塞","急性前壁梗塞","急性下壁梗塞","肥大型心筋症"],"answer":[0],"img":"q091.webp"},{"n":92,"case":"","choices":["陳旧性前壁梗塞","陳旧性下壁梗塞","陳旧側壁梗塞","陳旧性後壁梗塞"],"answer":[1],"img":"q092.webp"},{"n":93,"case":"閉塞部位は？","choices":["左前下行枝の近位部","左前下行枝の遠位部","右冠動脈の近位部","右冠動脈の遠位部","対角枝"],"answer":[2],"img":"q093.webp"},{"n":94,"case":"","choices":["高カリウム血症","たこつぼ型心筋症","急性心膜炎","早期再分極","急性前壁梗塞"],"answer":[1],"img":"q094.webp"},{"n":95,"case":"","choices":["心内膜下梗塞","たこつぼ型心筋症","肥大型心筋症","急性肺塞栓","急性前壁梗塞"],"answer":[1],"img":"q095.webp"},{"n":96,"case":"","choices":["高カリウム血症","低カリウム血症","高ナトリウム血症","低ナトリウム血症","高カルシウム血症"],"answer":[1],"img":"q096.webp"},{"n":97,"case":"","choices":["Brugada 症候群","肥大型心筋症","不整脈原性右室心筋症","QT 延長症候群","ＷＰＷ症候群"],"answer":[2],"img":"q097.webp"},{"n":98,"case":"","choices":["肺塞栓症","急性心膜炎","肥大型心筋症","急性心筋梗塞","たこつぼ型心筋症"],"answer":[3],"img":"q098.webp"},{"n":99,"case":"","choices":["発作性上室性頻拍","心室細動","心室頻拍","心房細動","心房粗動"],"answer":[2],"img":"q099.webp"},{"n":100,"case":"","choices":["異常Q 波","右房拡大","右軸偏位","WPW 症候群","異所性心房調律"],"answer":[1],"img":"q100.webp"},{"n":101,"case":"","choices":["徐脈頻脈症候群","ウェンケバッハ型2 度房室ブロック","洞停止","発作性房室ブロック","洞徐脈"],"answer":[2],"img":"q101.webp"},{"n":102,"case":"","choices":["房室結節回帰性頻拍","心房細動","心房粗動","心室頻拍","房室回帰性頻拍"],"answer":[4],"img":"q102.webp"},{"n":103,"case":"","choices":["急性心筋梗塞","左脚ブロック","心室頻拍","心室ペーシング","ＷＰＷ症候群"],"answer":[1],"img":"q103.webp"},{"n":104,"case":"","choices":["早期再分極症候群","正常","急性前壁心筋梗塞","タコつぼ型心筋症"],"answer":[0],"img":"q104.webp"},{"n":105,"case":"","choices":["洞性徐脈","房室接合部調律","心房停止","完全房室ブロック"],"answer":[2],"img":"q105.webp"},{"n":106,"case":"","choices":["心房粗動","ＷＰＷ症候群","心室補充収縮を伴う心房細動","心房頻拍"],"answer":[2],"img":"q106.webp"},{"n":107,"case":"","choices":["洞停止","２度房室ブロック","完全房室ブロックを伴う心房細動","洞房ブロック"],"answer":[2],"img":"q107.webp"},{"n":108,"case":"","choices":["心房細動(非通常型)","心房細動(通常型)"],"answer":[0],"img":"q108.webp"},{"n":109,"case":"","choices":["変行伝導を伴う心房細動","完全房室ブロックを伴う心房細動","心房性期外収縮","徐脈頻脈症候群"],"answer":[0],"img":"q109.webp"},{"n":110,"case":"","choices":["両房拡大","心室肥大","狭心症","ＷＰＷ症候群"],"answer":[0],"img":"q110.webp"},{"n":111,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツ２型2 度房室ブロック","高度房室ブロック"],"answer":[0],"img":"q111.webp"},{"n":112,"case":"","choices":["2 枝ブロック(CRBBB+LAH)","2 枝ブロック(CRBBB+LPH)","左脚ブロック","3 枝ブロック"],"answer":[1],"img":"q112.webp"},{"n":113,"case":"","choices":["両房拡大","右房拡大","右室梗塞","左室拡大"],"answer":[3],"img":"q113.webp"},{"n":114,"case":"","choices":["両房拡大","左房拡大","右室梗塞","左室拡大"],"answer":[1],"img":"q114.webp"},{"n":115,"case":"","choices":["肥大型心筋症","陳旧性下壁梗塞","肺塞栓","急性下壁梗塞"],"answer":[0],"img":"q115.webp"},{"n":116,"case":"","choices":["急性下壁梗塞","急性後側壁心筋梗塞","急性右室梗塞","急性前壁梗塞"],"answer":[1],"img":"q116.webp"},{"n":117,"case":"","choices":["陳旧性下壁梗塞","陳旧性側壁梗塞","陳旧性前壁心筋梗塞","陳旧性後壁梗塞"],"answer":[2],"img":"q117.webp"},{"n":118,"case":"","choices":["両房拡大","左房拡大","右室梗塞","左室拡大"],"answer":[3],"img":"q118.webp"},{"n":119,"case":"","choices":["後下壁梗塞","側壁梗塞","前壁梗塞","左主幹部梗塞"],"answer":[0],"img":"q119.webp"},{"n":120,"case":"","choices":["両房拡大","左房拡大","右室肥大","左室肥大"],"answer":[2],"img":"q120.webp"},{"n":121,"case":"","choices":["急性下壁梗塞","急性後側壁心筋梗塞","急性右室梗塞","急性前壁梗塞"],"answer":[0],"img":"q121.webp"},{"n":122,"case":"","choices":["洞房ブロック","高度房室ブロック","洞停止","洞性徐脈"],"answer":[3],"img":"q122.webp"},{"n":123,"case":"","choices":["非Ｑ波心筋梗塞","洞性徐脈","房室接合部調律","洞停止"],"answer":[1],"img":"q123.webp"},{"n":124,"case":"","choices":["不安定狭心症","心筋炎","心内膜下梗塞","左室肥大"],"answer":[2],"img":"q124.webp"},{"n":125,"case":"考えられるものを2 つ選びなさい。","choices":["心室期外収縮2 連発","心室細動","多源性心室期外収縮","心房頻拍"],"answer":[0,2],"img":"q125.webp"},{"n":126,"case":"","choices":["心房性期外収縮","洞停止","RonT 型心室期外収縮","洞房ブロック"],"answer":[2],"img":"q126.webp"},{"n":127,"case":"","choices":["心室頻拍(房室解離を伴う)","心室頻拍(心室捕捉を伴う)"],"answer":[0],"img":"q127.webp"},{"n":128,"case":"","choices":["心室頻拍(心室捕捉を伴う)","心室頻拍(房室解離を伴う)"],"answer":[0],"img":"q128.webp"},{"n":129,"case":"","choices":["偽性心室頻拍(WPW 症候群の心房細動)","心房粗動","心室細動","変行伝導を伴う上室性頻拍"],"answer":[0],"img":"q129.webp"},{"n":130,"case":"","choices":["急性前壁梗塞","急性下壁梗塞","急性後側壁梗塞"],"answer":[0],"img":"q130.webp"},{"n":131,"case":"","choices":["早期再分極症候群","心房粗動","オズボーン波","胸部誘導低電位"],"answer":[2],"img":"q131.webp"},{"n":132,"case":"","choices":["急性肺塞栓血栓症","発作性上室性頻拍","偽性心室頻拍","心房粗動"],"answer":[0],"img":"q132.webp"},{"n":133,"case":"","choices":["イプシロン波","ブルガダ症候群","心室内伝導障害","右脚ブロック"],"answer":[2],"img":"q133.webp"},{"n":134,"case":"考えられるものを2 つ選びなさい。","choices":["右室肥大","右房負荷","左室肥大","左房拡大"],"answer":[0,1],"img":"q134.webp"},{"n":135,"case":"","choices":["心房頻拍","心房性期外収縮","心房細動","洞性頻脈"],"answer":[2],"img":"q135.webp"},{"n":136,"case":"","choices":["心房細動","心房粗動","房室ブロック","洞徐脈"],"answer":[0],"img":"q136.webp"},{"n":137,"case":"考えられるものを2 つ選びなさい。","choices":["右脚ブロック+左脚前肢ブロック","急性下壁心筋梗塞","急性前壁中隔心筋梗塞","右脚ブロック+左脚後肢ブロック"],"answer":[0,2],"img":"q137.webp"},{"n":138,"case":"","choices":["急性下壁心筋梗塞","急性後壁梗塞","急性前壁梗塞","急性側壁梗塞"],"answer":[0],"img":"q138.webp"},{"n":139,"case":"","choices":["心室細動","ＷＰＷ症候群","心室頻拍","心房頻拍"],"answer":[2],"img":"q139.webp"},{"n":140,"case":"考えられるものを2 つ選びなさい。","choices":["狭心症","前壁梗塞","下壁梗塞","左室肥大","左脚ブロック"],"answer":[2,4],"img":"q140.webp"},{"n":141,"case":"","choices":["心膜炎","心筋炎","異型狭心症","急性心筋梗塞","陳旧性心筋梗塞"],"answer":[1],"img":"q141.webp"},{"n":142,"case":"考えられるものを2 つ選びなさい。","choices":["陳旧性心筋梗塞","Ⅰ度房室ブロック","WPW 症候群","完全右脚ブロック","Brugada 症候群"],"answer":[1,3],"img":"q142.webp"},{"n":143,"case":"","choices":["心膜炎","心筋炎","異型狭心症","急性心筋梗塞","肺塞栓"],"answer":[3],"img":"q143.webp"},{"n":144,"case":"考えられるものを2 つ選びなさい。","choices":["陳旧性心筋梗塞","Ⅰ度房室ブロック","WPW 症候群","完全右脚ブロック","Brugada 症候群"],"answer":[1,3],"img":"q144.webp"},{"n":145,"case":"","choices":["後壁心筋梗塞","前壁心筋梗塞","中隔心筋梗塞","下壁心筋梗塞","側壁心筋梗塞"],"answer":[1,4],"img":"q145.webp"},{"n":146,"case":"","choices":["心房細動","洞調律","たこつぼ型心筋症","心房性期外収縮","下壁梗塞"],"answer":[0],"img":"q146.webp"},{"n":147,"case":"","choices":["異型狭心症","高カリウム血症","QT 延長症候群","早期再分極","心膜炎"],"answer":[3],"img":"q147.webp"},{"n":148,"case":"","choices":["心房頻拍","房室結節性回帰頻拍","房室回帰頻拍","洞性頻脈"],"answer":[2],"img":"q148.webp"},{"n":149,"case":"","choices":["WPW 症候群","異所性心房調律","前壁誘導の異常Q 波","側壁誘導の虚血性ST 変化","QT 延長"],"answer":[0],"img":"q149.webp"},{"n":150,"case":"","choices":["異型狭心症","急性心膜炎","急性心筋炎","急性心筋梗塞","たこつぼ型心筋症"],"answer":[4],"img":"q150.webp"},{"n":151,"case":"","choices":["右胸心","右室肥大","陳旧性側壁梗塞","異所性心房調律","左右上肢誘導つけ間違え"],"answer":[0],"img":"q151.webp"},{"n":152,"case":"","choices":["異型狭心症","WPW 症候群","急性心筋梗塞","ブルガダ症候群","QT 延長症候群"],"answer":[3],"img":"q152.webp"},{"n":153,"case":"","choices":["正常洞調律","異所性心房調律","稀有型房室結節リエントリー頻拍","心房頻拍","右房負荷"],"answer":[1],"img":"q153.webp"},{"n":154,"case":"","choices":["急性下壁心筋梗塞","急性前壁心筋梗塞","異型狭心症","急性肺塞栓症","洞性頻脈"],"answer":[3],"img":"q154.webp"},{"n":155,"case":"","choices":["異型狭心症","急性心膜炎","急性下壁心筋梗塞","心房細動","Brugada 症候群"],"answer":[1,3],"img":"q155.webp"},{"n":156,"case":"考えられるものを2 つ選びなさい。","choices":["右房負荷","左房負荷","右室肥大","左室肥大","高位後壁梗塞"],"answer":[0,2],"img":"q156.webp"},{"n":157,"case":"","choices":["正常","第I 度房室ブロック","完全右脚ブロック","右軸偏位","左軸偏位"],"answer":[2,4],"img":"q157.webp"},{"n":158,"case":"","choices":["洞頻脈","心室頻拍","心房粗動","心房細動","房室回帰頻拍(WPW 症候群)"],"answer":[2],"img":"q158.webp"},{"n":159,"case":"","choices":["第1 度房室ブロック","第2 度Wenckebach 型房室ブロック","第2 度Mobitz II 型房室ブロック","第3 度房室ブロック","洞停止"],"answer":[1],"img":"q159.webp"},{"n":160,"case":"考えられるものを3 つ選びなさい。","choices":["心房をペーシングしている","心室をペーシングしている","心房・心室ともにペーシングしている","自己心房波を感知している","自己心室波を感知している"],"answer":[1,3,4],"img":"q160.webp"},{"n":161,"case":"","choices":["洞調律","洞停止","左軸偏位","右脚ブロック","上室期外収縮"],"answer":[1],"img":"q161.webp"},{"n":162,"case":"考えられるものを3 つ答えなさい。","choices":["左室肥大","右脚ブロック","Brugada 症候群","１度房室ブロック","左脚前枝ブロック"],"answer":[1,3,4],"img":"q162.webp"},{"n":163,"case":"","choices":["正常範囲","前壁梗塞","高Ca 血症","ジギタリス効果","非特異的ST・T 変化"],"answer":[2],"img":"q163.webp"},{"n":164,"case":"","choices":["発作性上室頻拍","心房粗動","心室頻拍","高K 血症","高Ca 血症"],"answer":[3],"img":"q164.webp"},{"n":165,"case":"","choices":["右胸心","異所性心房調律","陳旧性側壁梗塞","左脚後枝ブロック","誘導の付け間違い"],"answer":[0],"img":"q165.webp"},{"n":166,"case":"設定：ＶＶＩ70 正しいものを2 つ選びなさい。","choices":["心室リード刺激不全","心室リード感知不全","ペースメーカ電池切れ","自己QRS 波形は見られない","ペースメーカの刺激出力を設定すれば問題ない"],"answer":[0,1],"img":"q166.webp"},{"n":167,"case":"無症状。検診。","choices":["異所性心房調律を認める","房室伝導の短絡(WPW 症候群など)を疑う","右脚側の心室内伝導障害がある","心筋虚血を疑う","QT が延長している"],"answer":[1],"img":"q167.webp"},{"n":168,"case":"正しいものを2 つ選びなさい。","choices":["洞停止を認める","洞房ブロックを疑う","房室ブロックを認める","心房期外収縮を認める","洞調律の呼吸性変動を認める"],"answer":[2,3],"img":"q168.webp"},{"n":169,"case":"","choices":["急性心内膜下梗塞","労作性狭心症","たこつぼ心筋症","低カリウム血症","肥大型心筋症"],"answer":[2],"img":"q169.webp"},{"n":170,"case":"","choices":["Brugada 症候群","肥大型心筋症","不整脈原性右室心筋症","QT 延長症候群","ＷＰＷ症候群"],"answer":[2],"img":"q170.webp"},{"n":171,"case":"","choices":["心房細動","洞調律","たこつぼ型心筋症","心房性期外収縮","下壁梗塞"],"answer":[2],"img":"q171.webp"},{"n":172,"case":"","choices":["二束ブロック","三束ブロック"],"answer":[1],"img":"q172.webp"},{"n":173,"case":"","choices":["正常","洞徐脈","房室ブロック","洞停止","洞房ブロック"],"answer":[1],"img":"q173.webp"},{"n":174,"case":"","choices":["正常","時計方向回転","反時計方向回転","左脚前枝ブロック","左脚後枝ブロック"],"answer":[3],"img":"q174.webp"},{"n":175,"case":"","choices":["急性前壁梗塞","労作性狭心症","急性後壁梗塞","大動脈弁狭窄症","急性肺塞栓"],"answer":[4],"img":"q175.webp"},{"n":176,"case":"","choices":["陳旧性前壁梗塞","左房拡大","慢性閉塞性肺疾患","反時計方向回転","左軸偏位"],"answer":[2],"img":"q176.webp"},{"n":177,"case":"","choices":["上室期外収縮","心室期外収縮","心房細動","心室頻拍","心房粗動"],"answer":[0],"img":"q177.webp"},{"n":178,"case":"","choices":["上室期外収縮","心室期外収縮","心房細動","心室頻拍","心房粗動"],"answer":[2],"img":"q178.webp"},{"n":179,"case":"","choices":["上室期外収縮","心室期外収縮","心房細動","心室頻拍","心房粗動"],"answer":[4],"img":"q179.webp"},{"n":180,"case":"","choices":["不完全右脚ブロック","完全右脚ブロック","完全左脚ブロック","C 型WPW 症候群","心室固有調律"],"answer":[2],"img":"q180.webp"},{"n":181,"case":"動悸を自覚して来院された30 歳、女性。来院時には動悸は消失","choices":["完全左脚ブロック","完全右脚ブロック","A 型WPW 症候群","B 型WPW 症候群","C 型WPW 症候群"],"answer":[3],"img":"q181.webp"},{"n":182,"case":"","choices":["右軸偏位","時計方向回転","完全左脚ブロック","WPW 症候群","3 枝ブロック"],"answer":[4],"img":"q182.webp"},{"n":183,"case":"","choices":["急性側壁梗塞","右室肥大","左室肥大","低電位差","左脚ブロック"],"answer":[3],"img":"q183.webp"},{"n":184,"case":"","choices":["急性側壁梗塞","右室肥大","左室肥大","低電位差","左脚ブロック"],"answer":[3],"img":"q184.webp"},{"n":185,"case":"","choices":["心尖部肥大型心筋症","急性下壁梗塞","狭心症","高カリウム血症","低カリウム血症"],"answer":[0],"img":"q185.webp"},{"n":186,"case":"","choices":["急性下壁梗塞","右室肥大","左室肥大","低電位差","右脚ブロック"],"answer":[1],"img":"q186.webp"},{"n":187,"case":"","choices":["右軸偏位","前壁梗塞","下壁梗塞","左脚ブロック","右脚ブロック"],"answer":[1,4],"img":"q187.webp"},{"n":188,"case":"意識障害にて救急搬送された70 歳、女性可能性として考えられること2 つ選びなさい。","choices":["側壁梗塞","前壁梗塞","下壁梗塞","右室梗塞","後壁梗塞"],"answer":[2,3],"img":"q188.webp"},{"n":189,"case":"","choices":["側壁梗塞","前壁梗塞","下壁梗塞","右室梗塞","後壁梗塞"],"answer":[0],"img":"q189.webp"},{"n":190,"case":"","choices":["左右電極の付け間違え","側壁梗塞","右胸心","右軸偏位"],"answer":[2],"img":"q190.webp"},{"n":191,"case":"","choices":["労作性狭心症","左主幹部の急性心筋梗塞","大動脈弁狭窄症","下壁梗塞","急性心膜炎"],"answer":[1],"img":"q191.webp"},{"n":192,"case":"心室細動の既往歴のある45 歳、男性、自覚症状なし。","choices":["右脚ブロック","ブルガダ型心電図","前壁梗塞","QT 延長症候群","後壁梗塞"],"answer":[1],"img":"q192.webp"},{"n":193,"case":"腎不全にて人工透析治療されている70 歳、男性、胸部症状なし。","choices":["完全左脚ブロック","左室肥大","前壁梗塞","異型狭心症","高カリウム血症"],"answer":[4],"img":"q193.webp"},{"n":194,"case":"","choices":["完全左脚ブロック","左室肥大","後壁梗塞","異型狭心症","高カリウム血症"],"answer":[2],"img":"q194.webp"},{"n":195,"case":"","choices":["発作性房室ブロック","完全房室ブロック","洞徐脈","洞停止","洞房ブロック"],"answer":[0],"img":"q195.webp"},{"n":196,"case":"。","choices":["心室頻拍","心室細動","torsades de pointes","WPW 症候群","心房細動"],"answer":[0],"img":"q196.webp"},{"n":197,"case":"","choices":["アーチファクト","心室細動","torsades de pointes","WPW 症候群","心房細動"],"answer":[2],"img":"q197.webp"},{"n":198,"case":"。","choices":["高カリウム血症","低カリウム血症","高カルシウム血症","低カルシウム血症","正常"],"answer":[3],"img":"q198.webp"},{"n":199,"case":"","choices":["心室頻拍","心室細動","torsades de pointes","WPW 症候群","心房細動"],"answer":[3,4],"img":"q199.webp"},{"n":200,"case":"あてはまるものを2 つ選びなさい。","choices":["不整脈原性右室心筋症","偶発性低体温症","早期再分極症候群","イプシロン波","Osborn 波"],"answer":[1,4],"img":"q200.webp"},{"n":201,"case":"","choices":["急性心筋梗塞","冠攣縮性狭心症","急性心筋心膜炎","心内膜下梗塞","たこつぼ型心筋症"],"answer":[4],"img":"q201.webp"},{"n":202,"case":"","choices":["急性心筋梗塞","冠攣縮性狭心症","急性心膜炎","急性心筋炎","拡張型心筋症"],"answer":[3],"img":"q202.webp"},{"n":203,"case":"","choices":["2：1 房室ブロック","完全房室ブロック","洞徐脈","洞停止","洞房ブロック"],"answer":[0],"img":"q203.webp"},{"n":204,"case":"","choices":["発作性房室ブロック","完全房室ブロック","洞徐脈","洞停止","洞房ブロック"],"answer":[1],"img":"q204.webp"},{"n":205,"case":"","choices":["発作性房室ブロック","完全房室ブロック","房室解離","洞停止","洞房ブロック"],"answer":[2],"img":"q205.webp"},{"n":206,"case":"","choices":["発作性房室ブロック","完全房室ブロック","洞徐脈","洞停止","洞房ブロック"],"answer":[3],"img":"q206.webp"},{"n":207,"case":"","choices":["心房粗動","心房細動","洞頻脈","房室結節回帰性頻拍","房室回帰性頻拍"],"answer":[3],"img":"q207.webp"},{"n":208,"case":"","choices":["洞頻脈","心房頻拍","心房粗動","心房細動","上室期外収縮"],"answer":[1],"img":"q208.webp"},{"n":209,"case":"","choices":["発作性房室ブロック","完全房室ブロック","洞徐脈","徐脈頻脈症候群","洞停止"],"answer":[4],"img":"q209.webp"},{"n":210,"case":"","choices":["ペーシング不全","センシング不全","洞徐脈","促進型心室補充調律","心室期外収縮"],"answer":[0],"img":"q210.webp"},{"n":211,"case":"","choices":["アンダーセンシング","オーバーセンシング","洞徐脈","促進型心室補充調律","心室期外収縮"],"answer":[0],"img":"q211.webp"},{"n":212,"case":"","choices":["心筋梗塞","脚ブロック","非特異的ST-T 変化","不整脈原性右室心筋症","早期再分極症候群（J 波症候群）"],"answer":[4],"img":"q212.webp"},{"n":213,"case":"","choices":["急性心筋梗塞","早期再分極","たこつぼ心筋症","心膜炎","不安定狭心症"],"answer":[1],"img":"q213.webp"},{"n":214,"case":"","choices":["右軸偏位","左軸偏位","北西軸"],"answer":[0],"img":"q214.webp"},{"n":215,"case":"","choices":["右軸偏位","左軸偏位","北西軸"],"answer":[1],"img":"q215.webp"},{"n":216,"case":"","choices":["右軸偏位","左軸偏位","北西軸"],"answer":[2],"img":"q216.webp"},{"n":217,"case":"","choices":["時計方向回転","反時計方向回転"],"answer":[0],"img":"q217.webp"},{"n":218,"case":"","choices":["時計方向回転","反時計方向回転"],"answer":[1],"img":"q218.webp"},{"n":219,"case":"","choices":["陳旧性側壁心筋梗塞","右室拡大","右胸心","異所性心房調律"],"answer":[2],"img":"q219.webp"},{"n":220,"case":"","choices":["右房負荷","左房負荷","両房負荷"],"answer":[0],"img":"q220.webp"},{"n":221,"case":"","choices":["右房負荷","左房負荷","両房負荷"],"answer":[1],"img":"q221.webp"},{"n":222,"case":"","choices":["右房負荷","左房負荷","両房負荷"],"answer":[2],"img":"q222.webp"},{"n":223,"case":"","choices":["右室肥大","左室肥大","両室肥大"],"answer":[0],"img":"q223.webp"},{"n":224,"case":"","choices":["右室肥大","左室肥大","両室肥大"],"answer":[2],"img":"q224.webp"},{"n":225,"case":"","choices":["右室肥大","左室肥大","両室肥大"],"answer":[1],"img":"q225.webp"},{"n":226,"case":"","choices":["肺塞栓症","僧帽弁狭窄症","原発性肺高血圧症"],"answer":[2],"img":"q226.webp"},{"n":227,"case":"","choices":["心房頻拍","洞結節リエントリー性頻拍","洞性頻脈","心房粗動"],"answer":[2],"img":"q227.webp"},{"n":228,"case":"","choices":["移動性ペースメーカー","左房調律","心房頻拍","心房補充調律"],"answer":[0],"img":"q228.webp"},{"n":229,"case":"","choices":["DDD モードペースメーカー","AAI モードペースメーカー","VVI モードペースメーカー"],"answer":[2],"img":"q229.webp"},{"n":230,"case":"","choices":["DDD モードペースメーカー","AAI モードペースメーカー","VVI モードペースメーカー"],"answer":[0],"img":"q230.webp"},{"n":231,"case":"","choices":["発作性心房細動","心房細動","心房粗動(通常型反時計回転)","心房粗動(通常型時計回転)","変行伝導を伴う心房細動"],"answer":[1],"img":"q231.webp"},{"n":232,"case":"","choices":["心房頻拍","発作性心房細動","心房粗動(通常型反時計回転)","心房粗動(通常型時計回転)","変行伝導を伴う心房細動"],"answer":[1],"img":"q232.webp"},{"n":233,"case":"","choices":["心房頻拍","変行伝導を伴う心房細動","発作性心房細動","心房期外収縮","心房粗動(2：1 伝導)"],"answer":[1],"img":"q233.webp"},{"n":234,"case":"","choices":["心房粗動(通常型反時計回転)","心房粗動(通常型時計回転)","心房粗動(2：1 伝導)","心房期外収縮","変行伝導を伴う心房期外収縮"],"answer":[0],"img":"q234.webp"},{"n":235,"case":"","choices":["心房粗動(通常型反時計回転)","心房粗動(通常型時計回転)","心房粗動(2：1 伝導)","心房期外収縮","上室補充調律"],"answer":[1],"img":"q235.webp"},{"n":236,"case":"","choices":["変行伝導を伴う心房細動","心房粗動(通常型反時計回転)","心房粗動(通常型時計回転)","心房頻拍","心房粗動(2：1 伝導)"],"answer":[4],"img":"q236.webp"},{"n":237,"case":"","choices":["心房細動","心房粗動(2：1 伝導)","心房期外収縮","促進房室接合部調律","通常型房室結節リエントリー頻拍"],"answer":[2],"img":"q237.webp"},{"n":238,"case":"","choices":["心房粗動(2：1 伝導)","心房期外収縮","変行伝導を伴う心房期外収縮","通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍"],"answer":[2],"img":"q238.webp"},{"n":239,"case":"","choices":["発作性心房細動","非伝導性心房期外収縮","促進房室接合部調律","心房頻拍","通常型房室結節リエントリー頻拍"],"answer":[1],"img":"q239.webp"},{"n":240,"case":"","choices":["発作性心房細動","変行伝導を伴う心房細動","心房粗動(2：1 伝導)","上室補充調律","促進房室接合部調律"],"answer":[3],"img":"q240.webp"},{"n":241,"case":"","choices":["心房細動","促進房室接合部調律","心房頻拍","通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍"],"answer":[1],"img":"q241.webp"},{"n":242,"case":"","choices":["上室補充調律","促進房室接合部調律","通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍","心房頻拍"],"answer":[1],"img":"q242.webp"},{"n":243,"case":"","choices":["通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍","ＬＧＬ症候群","ＷＰＷ症候群における順方向性房室回帰頻拍","ＷＰＷ症候群における逆方向性房室回帰頻拍"],"answer":[0],"img":"q243.webp"},{"n":244,"case":"","choices":["通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍","ＬＧＬ症候群","ＷＰＷ症候群における順方向性房室回帰頻拍","ＷＰＷ症候群における逆方向性房室回帰頻拍"],"answer":[1],"img":"q244.webp"},{"n":245,"case":"","choices":["通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍","ＷＰＷ症候群Ａ型","ＷＰＷ症候群Ｂ型","ＷＰＷ症候群Ⅽ型"],"answer":[2],"img":"q245.webp"},{"n":246,"case":"","choices":["ＷＰＷ症候群Ａ型","ＷＰＷ症候群Ｂ型","ＷＰＷ症候群Ⅽ型","間欠的ＷＰＷ症候群","ＬＧＬ症候群"],"answer":[1],"img":"q246.webp"},{"n":247,"case":"","choices":["発作性心房細動","心房粗動(2：1 伝導)","間欠的ＷＰＷ症候群","ＬＧＬ症候群","ＷＰＷ症候群における順方向性房室回帰頻拍"],"answer":[2],"img":"q247.webp"},{"n":248,"case":"","choices":["通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍","ＬＧＬ症候群","ＷＰＷ症候群における順方向性房室回帰頻拍","ＷＰＷ症候群における逆方向性房室回帰頻拍"],"answer":[2],"img":"q248.webp"},{"n":249,"case":"","choices":["通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍","ＬＧＬ症候群","ＷＰＷ症候群における順方向性房室回帰頻拍","ＷＰＷ症候群における逆方向性房室回帰頻拍"],"answer":[3],"img":"q249.webp"},{"n":250,"case":"","choices":["ＷＰＷ症候群における順方向性房室回帰頻拍","ＷＰＷ症候群における逆方向性房室回帰頻拍"],"answer":[1],"img":"q250.webp"},{"n":251,"case":"","choices":["上室補充調律","促進房室接合部調律","通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍","心房頻拍"],"answer":[4],"img":"q251.webp"},{"n":252,"case":"","choices":["ＷＰＷ症候群Ａ型","ＷＰＷ症候群Ｂ型","ＷＰＷ症候群Ⅽ型","間欠的ＷＰＷ症候群","ＬＧＬ症候群"],"answer":[2],"img":"q252.webp"},{"n":253,"case":"","choices":["心室期外収縮","心室期外収縮2 連発","副収縮","多形性心室期外収縮","心室期外収縮 RonT 型"],"answer":[0],"img":"q253.webp"},{"n":254,"case":"","choices":["心室期外収縮","副収縮","心室期外収縮2 連発","心室期外収縮 RonT 型","多形性心室期外収縮"],"answer":[3],"img":"q254.webp"},{"n":255,"case":"","choices":["心室期外収縮","心室期外収縮 RonT 型","多形性心室期外収縮","副収縮","心室期外収縮連発"],"answer":[4],"img":"q255.webp"},{"n":256,"case":"","choices":["多形性心室期外収縮","心室期外収縮","心室期外収縮 RonT 型","心室期外収縮2 連発","副収縮"],"answer":[0],"img":"q256.webp"},{"n":257,"case":"","choices":["心室期外収縮","心室期外収縮 RonT 型","心室期外収縮2 連発","多形性心室期外収縮"],"answer":[2],"img":"q257.webp"},{"n":258,"case":"","choices":["促進心室固有調律","心室期外収縮 RonT 型","副収縮","心室期外収縮2 連発","多形性心室期外収縮"],"answer":[0],"img":"q258.webp"},{"n":259,"case":"","choices":["突発性心室頻拍右脚ブロック型、上方軸","突発性心室頻拍左脚ブロック型、下方軸"],"answer":[0],"img":"q259.webp"},{"n":260,"case":"","choices":["突発性心室頻拍右脚ブロック型、上方軸","突発性心室頻拍左脚ブロック型、下方軸"],"answer":[1],"img":"q260.webp"},{"n":261,"case":"","choices":["非持続性心室頻拍","二方向性心室頻拍","多形性心室頻拍","カテコラミン誘発多形性心室頻拍","トルサードポアン"],"answer":[0],"img":"q261.webp"},{"n":262,"case":"","choices":["非持続性心室頻拍","多形性心室頻拍","カテコラミン誘発多形性心室頻拍","二方向性心室頻拍","トルサードポアン"],"answer":[3],"img":"q262.webp"},{"n":263,"case":"","choices":["非持続性心室頻拍","二方向性心室頻拍","多形性心室頻拍","カテコラミン誘発多形性心室頻拍","トルサードポアン"],"answer":[2],"img":"q263.webp"},{"n":264,"case":"","choices":["カテコラミン誘発多形性心室頻拍","二方向性心室頻拍","多形性心室頻拍","非持続性心室頻拍","トルサードポアン"],"answer":[0],"img":"q264.webp"},{"n":265,"case":"","choices":["非持続性心室頻拍","二方向性心室頻拍","多形性心室頻拍","カテコラミン誘発多形性心室頻拍","トルサードポアン"],"answer":[4],"img":"q265.webp"},{"n":266,"case":"","choices":["非持続性心室頻拍","二方向性心室頻拍","多形性心室頻拍","カテコラミン誘発多形性心室頻拍","心室細動"],"answer":[4],"img":"q266.webp"},{"n":267,"case":"","choices":["移動性ペースメーカー","左房調律","心房頻拍","心房補充調律"],"answer":[1],"img":"q267.webp"},{"n":268,"case":"","choices":["急性心筋梗塞","心膜炎","心筋炎","低電位差"],"answer":[3],"img":"q268.webp"},{"n":269,"case":"","choices":["低カリウム血症","高カリウム血症","低ナトリウム血症","高ナトリウム血症","高マグネシウム血症"],"answer":[1],"img":"q269.webp"},{"n":270,"case":"","choices":["低カリウム血症","高カリウム血症","低ナトリウム血症","高ナトリウム血症","高マグネシウム血症"],"answer":[0],"img":"q270.webp"},{"n":271,"case":"","choices":["低カリウム血症","高カリウム血症","低ナトリウム血症","高カルシウム血症","高マグネシウム血症"],"answer":[3],"img":"q271.webp"},{"n":272,"case":"","choices":["低カルシウム血症","高カリウム血症","低ナトリウム血症","高カルシウム血症","高マグネシウム血症"],"answer":[0],"img":"q272.webp"},{"n":273,"case":"","choices":["完全右脚ブロック","不完全右脚ブロック","間欠性右脚ブロック","完全左脚ブロック","左脚前枝ブロック"],"answer":[1],"img":"q273.webp"},{"n":274,"case":"","choices":["完全右脚ブロック","不完全右脚ブロック","間欠性右脚ブロック","完全左脚ブロック","左脚後枝ブロック"],"answer":[2],"img":"q274.webp"},{"n":275,"case":"","choices":["完全右脚ブロック","不完全右脚ブロック","間欠性右脚ブロック","完全左脚ブロック","左脚前枝ブロック"],"answer":[0],"img":"q275.webp"},{"n":276,"case":"","choices":["完全右脚ブロック","左脚後枝ブロック","多枝ブロック","完全左脚ブロック","左脚前枝ブロック"],"answer":[3],"img":"q276.webp"},{"n":277,"case":"","choices":["完全右脚ブロック","左脚後枝ブロック","多枝ブロック","完全左脚ブロック","左脚前枝ブロック"],"answer":[4],"img":"q277.webp"},{"n":278,"case":"","choices":["完全右脚ブロック","左脚後枝ブロック","多枝ブロック","完全左脚ブロック","左脚前枝ブロック"],"answer":[1],"img":"q278.webp"},{"n":279,"case":"","choices":["完全右脚ブロック","左脚後枝ブロック","多枝ブロック","完全左脚ブロック","左脚前枝ブロック"],"answer":[2],"img":"q279.webp"},{"n":280,"case":"","choices":["洞停止","洞徐脈","徐脈頻脈症候群","洞房ブロック"],"answer":[1],"img":"q280.webp"},{"n":281,"case":"","choices":["洞停止","洞徐脈","徐脈頻脈症候群","洞房ブロック"],"answer":[0],"img":"q281.webp"},{"n":282,"case":"","choices":["洞停止","洞徐脈","徐脈頻脈症候群","洞房ブロック"],"answer":[3],"img":"q282.webp"},{"n":283,"case":"","choices":["洞停止","洞徐脈","徐脈頻脈症候群","洞房ブロック"],"answer":[2],"img":"q283.webp"},{"n":284,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ 型2 度房室ブロック","2：1 型2 度房室ブロック","高度房室ブロック","発作性房室ブロック","完全房室ブロック","心房細動を伴う完全房室ブロック"],"answer":[2],"img":"q284.webp"},{"n":285,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ 型2 度房室ブロック","2：1 型2 度房室ブロック","高度房室ブロック","発作性房室ブロック","完全房室ブロック","心房細動を伴う完全房室ブロック"],"answer":[4],"img":"q285.webp"},{"n":286,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ 型2 度房室ブロック","2：1 型2 度房室ブロック","高度房室ブロック","発作性房室ブロック","完全房室ブロック","心房細動を伴う完全房室ブロック"],"answer":[0],"img":"q286.webp"},{"n":287,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ 型2 度房室ブロック","2：1 型2 度房室ブロック","高度房室ブロック","発作性房室ブロック","完全房室ブロック","心房細動を伴う完全房室ブロック"],"answer":[1],"img":"q287.webp"},{"n":288,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ 型2 度房室ブロック","2：1 型2 度房室ブロック","高度房室ブロック","発作性房室ブロック","完全房室ブロック","心房細動を伴う完全房室ブロック"],"answer":[7],"img":"q288.webp"},{"n":289,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ 型2 度房室ブロック","2：1 型2 度房室ブロック","高度房室ブロック","発作性房室ブロック","完全房室ブロック","心房細動を伴う完全房室ブロック"],"answer":[5],"img":"q289.webp"},{"n":290,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ 型2 度房室ブロック","2：1 型2 度房室ブロック","高度房室ブロック","発作性房室ブロック","完全房室ブロック","心房細動を伴う完全房室ブロック"],"answer":[3],"img":"q290.webp"},{"n":291,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ 型2 度房室ブロック","2：1 型2 度房室ブロック","高度房室ブロック","発作性房室ブロック","完全房室ブロック","心房細動を伴う完全房室ブロック"],"answer":[6],"img":"q291.webp"},{"n":292,"case":"","choices":["DDD モードペースメーカー","AAI モードペースメーカー","VVI モードペースメーカー"],"answer":[1],"img":"q292.webp"},{"n":293,"case":"","choices":["心室補充調律","促進心室補充調律","心房粗動","心室補充収縮"],"answer":[0],"img":"q293.webp"},{"n":294,"case":"","choices":["心室補充調律","促進心室補充調律","心房粗動","心室補充収縮"],"answer":[3],"img":"q294.webp"},{"n":295,"case":"","choices":["心室頻拍","先天性ＱＴ延長症候群1 型","心房粗動","心房頻拍","早期再分極"],"answer":[1],"img":"q295.webp"},{"n":296,"case":"","choices":["心室頻拍","先天性ＱＴ延長症候群","心房粗動","ＱＴ短絡症候群","早期再分極"],"answer":[3],"img":"q296.webp"},{"n":297,"case":"","choices":["ブルガダ症候群 coved 型Type1","ブルガダ症候群 Saddleback 型"],"answer":[0],"img":"q297.webp"},{"n":298,"case":"","choices":["ブルガダ症候群 coved 型Type1","ブルガダ症候群 Saddleback 型"],"answer":[1],"img":"q298.webp"},{"n":299,"case":"","choices":["心室頻拍","先天性ＱＴ延長症候群","心房粗動","ＱＴ短絡症候群","早期再分極"],"answer":[4],"img":"q299.webp"},{"n":300,"case":"","choices":["急性前壁中隔梗塞","急性前側壁梗塞","急性下壁梗塞","右室梗塞を伴う急性下壁梗塞","急性下後側壁梗塞"],"answer":[0],"img":"q300.webp"},{"n":301,"case":"","choices":["陳旧性前壁中隔梗塞","陳旧性下壁梗塞","陳旧性下後壁梗塞","陳旧性後側壁梗"],"answer":[0],"img":"q301.webp"},{"n":302,"case":"","choices":["急性前壁中隔梗塞","急性前側壁梗塞","急性下壁梗塞","右室梗塞を伴う急性下壁梗塞","急性下後側壁梗塞"],"answer":[1],"img":"q302.webp"},{"n":303,"case":"","choices":["急性前壁中隔梗塞","急性前側壁梗塞","急性下壁梗塞","右室梗塞を伴う急性下壁梗塞","急性下後側壁梗塞"],"answer":[2],"img":"q303.webp"},{"n":304,"case":"","choices":["急性前壁中隔梗塞","急性前側壁梗塞","急性下壁梗塞","右室梗塞を伴う急性下壁梗塞","急性下後側壁梗塞"],"answer":[3],"img":"q304.webp"},{"n":305,"case":"","choices":["陳旧性前壁中隔梗塞","陳旧性下壁梗塞","陳旧性下後壁梗塞","陳旧性後側壁梗塞"],"answer":[1],"img":"q305.webp"},{"n":306,"case":"","choices":["急性前壁中隔梗塞","急性前側壁梗塞","急性下壁梗塞","右室梗塞を伴う急性下壁梗塞","急性下後側壁梗塞"],"answer":[4],"img":"q306.webp"},{"n":307,"case":"","choices":["陳旧性前壁中隔梗塞","陳旧性下壁梗塞","陳旧性下後壁梗塞","陳旧性後側壁梗塞"],"answer":[2],"img":"q307.webp"},{"n":308,"case":"","choices":["陳旧性前壁中隔梗塞","陳旧性下壁梗塞","陳旧性下後壁梗塞","陳旧性後側壁梗塞"],"answer":[3],"img":"q308.webp"},{"n":309,"case":"","choices":["肥大型心筋症","拡張型心筋症","急性心筋梗塞","心房拡大"],"answer":[0],"img":"q309.webp"},{"n":310,"case":"","choices":["急性心内膜下梗塞","心尖部肥大型心筋症","タコつぼ型心筋症","低カリウム血症"],"answer":[1],"img":"q310.webp"},{"n":311,"case":"","choices":["肥大型心筋症","拡張型心筋症","急性心筋梗塞","心房拡大"],"answer":[1],"img":"q311.webp"},{"n":312,"case":"","choices":["ブルガダ症候群","虚血性心疾患","右脚ブロック","心サルコイドーシス","不整脈原性右室心筋症"],"answer":[4],"img":"q312.webp"},{"n":313,"case":"","choices":["急性心内膜下梗塞","心尖部肥大型心筋症","タコつぼ型心筋症","低カリウム血症"],"answer":[2],"img":"q313.webp"},{"n":314,"case":"","choices":["急性心筋虚血","たこつぼ心筋症","急性心筋炎","左室肥大","早期再分極"],"answer":[2],"img":"q314.webp"},{"n":315,"case":"","choices":["急性心膜炎","たこつぼ心筋症","急性心筋炎","左室肥大","早期再分極"],"answer":[0],"img":"q315.webp"},{"n":316,"case":"1","choices":["洞調律","房室接合部調律","心房細動","移動性ペースメーカ","異所性心房調律"],"answer":[0],"img":"q316.webp"},{"n":317,"case":"","choices":["急性心筋梗塞","早期再分極症候群","高度房室ブロック","高カリウム血症","QT 短縮症候群"],"answer":[1],"img":"q317.webp"},{"n":318,"case":"","choices":["心室頻拍","補充調律","完全房室ブロック","QT 延長","1 度房室ブロック"],"answer":[4],"img":"q318.webp"},{"n":319,"case":"","choices":["洞調律","上室頻拍","心房頻拍","促進房室接合部調律","異所性心房調律"],"answer":[4],"img":"q319.webp"},{"n":320,"case":"","choices":["心房細動","房室接合部調律","心房頻拍","通常型房室結節リエントリー頻拍","非通常型房室結節リエントリー頻拍"],"answer":[1],"img":"q320.webp"},{"n":321,"case":"","choices":["洞性頻脈","上室性頻拍","心房粗動","促進性心室固有調律","心房細動"],"answer":[3],"img":"q321.webp"},{"n":322,"case":"","choices":["心室期外収縮","torsade de pointes","右房負荷","右脚ブロック","QT 短絡"],"answer":[3],"img":"q322.webp"},{"n":323,"case":"考えられるものを2 つ答えなさい。","choices":["急性心筋梗塞","左脚ブロック","１度房室ブロック","心室ペーシング","ＷＰＷ症候群"],"answer":[1,2],"img":"q323.webp"},{"n":324,"case":"","choices":["右脚ブロック","左脚ブロック","左脚前枝ブロック","間欠的1 度房室ブロック","左脚後枝ブロック"],"answer":[2],"img":"q324.webp"},{"n":325,"case":"考えられるものを2 つ答えなさい。","choices":["右脚ブロック","左脚ブロック","左脚前枝ブロック","左脚後枝ブロック"],"answer":[0,3],"img":"q325.webp"},{"n":326,"case":"","choices":["急性前壁梗塞","急性下壁梗塞","急性高位側壁梗塞","たこつぼ心筋症"],"answer":[0,2],"img":"q326.webp"},{"n":327,"case":"考えられるものを2 つ答えなさい。","choices":["右脚ブロック","左脚ブロック","Wenckebach 型2 度房室ブロック","2 : 1 房室ブロック","完全房室ブロック"],"answer":[0,2],"img":"q327.webp"},{"n":328,"case":"","choices":["洞頻脈","心房期外収縮","心室頻拍","右室肥大","左脚ブロック"],"answer":[2],"img":"q328.webp"},{"n":329,"case":"","choices":["心室頻拍","WPＷ症候群","心房粗動","心房細動","心室細動"],"answer":[1],"img":"q329.webp"},{"n":330,"case":"","choices":["心房頻拍","房室結節性回帰頻拍","房室回帰頻拍","洞性頻脈"],"answer":[3],"img":"q330.webp"},{"n":331,"case":"考えられるものを2 つ答えなさい","choices":["洞性徐脈","房室接合部調律","心房停止","完全房室ブロック","左室肥大"],"answer":[0,4],"img":"q331.webp"},{"n":332,"case":"","choices":["心室頻拍","心房細動","心房粗動(2：1 伝導)","心房期外収縮","上室補充調律"],"answer":[2],"img":"q332.webp"},{"n":333,"case":"考えられる虚血の部位は？2 つ答えなさい。","choices":["前壁","側壁","下壁","後壁"],"answer":[0,2],"img":"q333.webp"},{"n":334,"case":"","choices":["心室頻拍","心房細動","心房粗動","洞頻脈","発作性心房頻拍"],"answer":[1],"img":"q334.webp"},{"n":335,"case":"","choices":["心房センシング・心室センシング","心房センシング・心室ペ-シング","心房ペーシンク・心室センシング","心房ペーシング・心室ペーシング","房室順次ペーシング"],"answer":[4],"img":"q335.webp"},{"n":336,"case":"考えられるものを2 つ答えなさい。","choices":["洞調律","房室接合部調律","心房細動","右脚ブロック","左脚ブロック"],"answer":[1,3],"img":"q336.webp"},{"n":337,"case":"当てはまらないものはどれか。2 つ答えなさい。","choices":["洞性頻脈","左脚ブロック","右室肥大","下壁梗塞","右脚ブロック","前壁中隔梗塞"],"answer":[1,3],"img":"q337.webp"},{"n":338,"case":"考えられるものを2 つ答えなさい。","choices":["右脚ブロック","心房細動","左脚ブロック","上室頻拍","交流障害"],"answer":[0,3],"img":"q338.webp"},{"n":339,"case":"考えられるものを2 つ答えなさい。","choices":["早期再分極症候群","QT 延長","オズボーン波","胸部誘導低電位"],"answer":[1,2],"img":"q339.webp"},{"n":340,"case":"","choices":["陳旧性前壁心筋梗塞","陳旧性前壁梗塞","陳旧性高位側壁梗塞","急性前壁心筋梗塞","急性高位側壁梗塞"],"answer":[2],"img":"q340.webp"},{"n":341,"case":"","choices":["ペーシング不全","心房ペーシング","センシング不全","心室ペーシング"],"answer":[3],"img":"q341.webp"},{"n":342,"case":"","choices":["洞調律","上室頻拍","心房頻拍","促進房室接合部調律","異所性心房調律"],"answer":[1],"img":"q342.webp"},{"n":343,"case":"30 歳女性。呼吸困難。対処として正しいものを答えなさい。","choices":["経過観察","緊急入院、点滴","心臓カテーテル検査","ニトログリセリン舌下"],"answer":[0],"img":"q343.webp"},{"n":344,"case":"","choices":["右室肥大","左室肥大","左房拡大","右房拡大"],"answer":[1],"img":"q344.webp"},{"n":345,"case":"考えられるものを2 つ答えなさい。","choices":["陳旧性下側壁心筋梗塞","急性前壁梗塞","陳旧性高位側壁梗塞","急性下側壁心筋梗塞","急性右壁梗塞"],"answer":[3,4],"img":"q345.webp"},{"n":346,"case":"考えられるものを2 つ答えなさい。","choices":["心室性2 段脈","心室性3 段脈","多源性心室性期外収縮","心室頻拍症"],"answer":[0,2],"img":"q346.webp"},{"n":347,"case":"この方の虚血責任血管はどこが考えられるか。","choices":["急性前壁中隔梗塞","急性前側壁梗塞","急性下壁梗塞","右室梗塞を伴う急性下壁梗塞","急性下後側壁梗塞"],"answer":[1],"img":"q347.webp"},{"n":348,"case":"","choices":["洞房ブロック","心房細動","2 段脈","3 段脈","心室性期外収縮"],"answer":[3],"img":"q348.webp"},{"n":349,"case":"","choices":["洞頻脈","心房粗動","洞停止","心室頻拍","心室細動"],"answer":[1],"img":"q349.webp"},{"n":350,"case":"","choices":["陳旧性下側壁心筋梗塞","急性前壁梗塞","陳旧性高位側壁梗塞","急性下壁心筋梗塞","急性側壁梗塞"],"answer":[3],"img":"q350.webp"},{"n":351,"case":"考えられるものを2 つ選びなさい。","choices":["急性心筋梗塞","2 束ブロック","心房細動","BRUGADA 症候群","房室ブロック"],"answer":[1,2],"img":"q351.webp"},{"n":352,"case":"","choices":["心室性頻拍","心室細動","心房頻拍","急性心膜炎"],"answer":[0],"img":"q352.webp"},{"n":353,"case":"","choices":["陳旧性下側壁心筋梗塞","急性前壁梗塞","陳旧性高位側壁梗塞","急性下壁心筋梗塞","急性側壁梗塞"],"answer":[3],"img":"q353.webp"},{"n":354,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","完全房室ブロック"],"answer":[2],"img":"q354.webp"},{"n":355,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","完全房室ブロック"],"answer":[0],"img":"q355.webp"},{"n":356,"case":"","choices":["左房負荷","巨大陰性T 波","PQ 短絡","右房負荷","ＱＴ延長"],"answer":[4],"img":"q356.webp"},{"n":357,"case":"","choices":["イプシロン波","巨大陰性T 波","PQ 短絡","Osborn 波","ＱＴ延長"],"answer":[4],"img":"q357.webp"},{"n":358,"case":"","choices":["上室性頻拍","心房粗動","洞性頻脈","心室細動"],"answer":[2],"img":"q358.webp"},{"n":359,"case":"ペースメーカーモードはどれか。","choices":["DDD モードペースメーカー","AAI モードペースメーカー","VVI モードペースメーカー"],"answer":[0],"img":"q359.webp"},{"n":360,"case":"","choices":["心房粗動","心房細動","多源性心房頻拍","心室粗動"],"answer":[1],"img":"q360.webp"},{"n":361,"case":"","choices":["心房粗動","心房細動","多源性心房頻拍","心室粗動"],"answer":[0],"img":"q361.webp"},{"n":362,"case":"","choices":["陳旧性下側壁心筋梗塞","急性前壁梗塞","陳旧性高位側壁梗塞","急性下壁心筋梗塞","急性側壁梗塞"],"answer":[4],"img":"q362.webp"},{"n":363,"case":"","choices":["低カリウム血症","高カリウム血症","低ナトリウム血症","高ナトリウム血症","高マグネシウム血症"],"answer":[1],"img":"q363.webp"},{"n":364,"case":"心房粗動の伝導で正しいものはどれか答えなさい。","choices":["2：1 伝導","3：1 伝導","4：1 伝導"],"answer":[0],"img":"q364.webp"},{"n":365,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","洞性徐脈"],"answer":[4],"img":"q365.webp"},{"n":366,"case":"","choices":["心房粗動","洞性頻脈","多源性心房頻拍","上室性頻拍"],"answer":[3],"img":"q366.webp"},{"n":367,"case":"考えられるものを2 つ選びなさい。","choices":["前壁中隔梗塞","前側壁梗塞","下壁梗塞","右室梗塞","後側壁梗塞"],"answer":[1,2],"img":"q367.webp"},{"n":368,"case":"","choices":["高カリウム血症","高ナトリウム血症","低カリウム血症","高マグネシウム血症"],"answer":[2],"img":"q368.webp"},{"n":369,"case":"","choices":["急性後壁心筋梗塞","急性前壁梗塞","陳旧性高位側壁梗塞","急性下壁心筋梗塞","急性側壁梗"],"answer":[3],"img":"q369.webp"},{"n":370,"case":"","choices":["亜急性後壁心筋梗塞","亜急性前壁梗塞","亜急性下壁心筋梗塞","亜急性側壁梗塞"],"answer":[2],"img":"q370.webp"},{"n":371,"case":"","choices":["イプシロン波","巨大陰性T 波","PQ 短絡","Osborn 波","ＱＴ延長"],"answer":[4],"img":"q371.webp"},{"n":372,"case":"","choices":["心房粗動","洞性頻脈","多源性心房頻拍","上室性頻拍"],"answer":[3],"img":"q372.webp"},{"n":373,"case":"","choices":["上室性頻拍","心室性頻拍","洞性頻脈","心室細動"],"answer":[1],"img":"q373.webp"},{"n":374,"case":"","choices":["急性心膜炎","急性心筋梗塞","たこつぼ心筋症","不安定狭心症"],"answer":[0],"img":"q374.webp"},{"n":375,"case":"","choices":["心房粗動","心房細動","多源性心房頻拍","心室粗動"],"answer":[0],"img":"q375.webp"},{"n":376,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","洞性徐脈"],"answer":[4],"img":"q376.webp"},{"n":377,"case":"","choices":["心室頻拍","WPＷ症候群","心房粗動","心房細動","心室細動"],"answer":[1],"img":"q377.webp"},{"n":378,"case":"心房粗動の伝導はどれか。","choices":["2：1 伝導","3：1 伝導","4：1 伝導"],"answer":[0],"img":"q378.webp"},{"n":379,"case":"","choices":["高カリウム血症","高ナトリウム血症","低カリウム血症","高マグネシウム血症"],"answer":[0],"img":"q379.webp"},{"n":380,"case":"","choices":["急性後壁心筋梗塞","急性前壁梗塞","急性下壁心筋梗塞","急性側壁梗塞"],"answer":[1],"img":"q380.webp"},{"n":381,"case":"","choices":["心房粗動","洞性頻脈","多源性心房頻拍","上室性頻拍"],"answer":[3],"img":"q381.webp"},{"n":382,"case":"心房粗動の伝導はどれか。","choices":["2：1 伝導","3：1 伝導","4：1 伝導"],"answer":[0],"img":"q382.webp"},{"n":383,"case":"","choices":["急性後壁心筋梗塞","急性前壁梗塞","陳旧性高位側壁梗塞","急性下壁心筋梗塞","急性側壁梗塞"],"answer":[1],"img":"q383.webp"},{"n":384,"case":"","choices":["心房細動","心房粗動","アーチファクト","QT 延長","低電位状態"],"answer":[4],"img":"q384.webp"},{"n":385,"case":"誤っている所見はどれか。","choices":["頻脈","不完全右脚ブロック","左前下行枝閉塞","SⅠQⅢTⅢパターン","T 波陰転化"],"answer":[2],"img":"q385.webp"},{"n":386,"case":"","choices":["急性心膜炎","早期再分極","心室瘤","急性心筋梗塞","正常"],"answer":[0],"img":"q386.webp"},{"n":387,"case":"","choices":["心房粗動","洞性頻脈","多源性心房頻拍","上室性頻拍"],"answer":[3],"img":"q387.webp"},{"n":388,"case":"","choices":["陳旧性下側壁心筋梗塞","急性後壁梗塞","陳旧性高位側壁梗塞","急性下壁心筋梗塞","急性前壁側壁梗塞"],"answer":[4],"img":"q388.webp"},{"n":389,"case":"心房粗動の伝導はどれか。","choices":["2：1 伝導","3：1 伝導","4：1 伝導"],"answer":[0],"img":"q389.webp"},{"n":390,"case":"","choices":["心房粗動","心房細動","心房頻拍","心室頻拍"],"answer":[3],"img":"q390.webp"},{"n":391,"case":"","choices":["促進性房室接合部調律","心室固有調律","心房細動","洞房ブロック","心房粗動"],"answer":[0],"img":"q391.webp"},{"n":392,"case":"","choices":["急性心筋梗塞","心室性期外収縮","洞調律","心房性期外収縮","WPW 症候群"],"answer":[4],"img":"q392.webp"},{"n":393,"case":"誤っている所見はどれか。","choices":["頻脈","不完全右脚ブロック","左前下行枝閉塞","SⅠQⅢTⅢパターン","T 波陰転化"],"answer":[2],"img":"q393.webp"},{"n":394,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","洞性徐脈"],"answer":[0],"img":"q394.webp"},{"n":395,"case":"","choices":["促進性房室接合部調律","心室固有調律","心房細動","洞房ブロック","心房粗動"],"answer":[4],"img":"q395.webp"},{"n":396,"case":"","choices":["急性後壁心筋梗塞","急性前壁梗塞","陳旧性高位側壁梗塞","急性下壁心筋梗塞","急性側壁梗塞"],"answer":[3],"img":"q396.webp"},{"n":397,"case":"考えられるものを2 つ答えなさい。","choices":["左房拡大","早期再分極症候群","右房拡大","急性心膜炎","巨大陰性T 波"],"answer":[0,2],"img":"q397.webp"},{"n":398,"case":"","choices":["右脚ブロック","左脚前枝ブロック","左脚後枝ブロック","左脚ブロック"],"answer":[1],"img":"q398.webp"},{"n":399,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","洞性徐脈"],"answer":[0],"img":"q399.webp"},{"n":400,"case":"","choices":["心房粗動","心房細動","多源性心房頻拍","心室細動","トルサードポアン"],"answer":[4],"img":"q400.webp"},{"n":401,"case":"","choices":["心房粗動","洞性頻脈","多源性心房頻拍","上室性頻拍"],"answer":[3],"img":"q401.webp"},{"n":402,"case":"誤っている所見はどれか。","choices":["頻脈","不完全右脚ブロック","左前下行枝閉塞","SⅠQⅢTⅢパターン","T 波陰転化"],"answer":[2],"img":"q402.webp"},{"n":403,"case":"38 歳女性。検診。","choices":["正常","巨大陰性T 波","非Q 波心筋梗塞","心膜炎","早期再分極症候群"],"answer":[0],"img":"q403.webp"},{"n":404,"case":"","choices":["心房粗動","洞性頻脈","多源性心房頻拍","上室性頻拍"],"answer":[1],"img":"q404.webp"},{"n":405,"case":"","choices":["右脚ブロック","左脚前枝ブロック","左脚後枝ブロック","左脚ブロック"],"answer":[3],"img":"q405.webp"},{"n":406,"case":"診断の候補となるものはどれか。2 つ答えなさい。","choices":["急性後壁心筋梗塞","急性前壁梗塞","急性右室梗塞","急性下壁心筋梗塞","陳旧性右室梗塞"],"answer":[2,3],"img":"q406.webp"},{"n":407,"case":"診断の候補となるものはどれか。2 つ答えなさい。(右側胸部誘導)","choices":["急性下壁心筋梗塞","急性後壁心筋梗塞","急性前壁梗塞","急性右室梗塞","陳旧性右室梗塞"],"answer":[0,3],"img":"q407.webp"},{"n":408,"case":"診断の候補となるものはどれか。2 つ答えなさい。","choices":["急性後壁心筋梗塞","急性前壁梗塞","急性右壁梗塞","急性下壁心筋梗塞","急性側壁梗塞"],"answer":[1,4],"img":"q408.webp"},{"n":409,"case":"","choices":["異常Q 波","右房拡大","右軸偏位","WPW 症候群","異所性心房調律"],"answer":[4],"img":"q409.webp"},{"n":410,"case":"","choices":["高カリウム血症","高ナトリウム血症","低カリウム血症","高マグネシウム血"],"answer":[0],"img":"q410.webp"},{"n":411,"case":"診断の候補となるものはどれか。2 つ答えなさい。","choices":["急性後壁心筋梗塞","急性前壁梗塞","急性右室梗塞","急性下壁心筋梗塞","陳旧性右室梗塞"],"answer":[2,3],"img":"q411.webp"},{"n":412,"case":"","choices":["心室頻拍","間欠的WPＷ症候群","心房粗動","心房細動","心室細動"],"answer":[1],"img":"q412.webp"},{"n":413,"case":"","choices":["イプシロン波","巨大陰性T 波","PQ 短絡","Osborn 波","ＱＴ延長"],"answer":[4],"img":"q413.webp"},{"n":414,"case":"考えられる疾患はどれか","choices":["肺塞栓症","心膜炎","不安定狭心症","たこつぼ心筋症"],"answer":[0],"img":"q414.webp"},{"n":415,"case":"","choices":["急性下壁心筋梗塞","急性前壁心筋梗塞","異型狭心症","急性肺塞栓症","洞性頻脈"],"answer":[4],"img":"q415.webp"},{"n":416,"case":"","choices":["ブルガダ症候群(Coved 型)","ブルガダ症候群(saddleback 型)"],"answer":[0],"img":"q416.webp"},{"n":417,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","洞性徐脈"],"answer":[1],"img":"q417.webp"},{"n":418,"case":"","choices":["陳旧性下側壁心筋梗塞","急性前壁梗塞","陳旧性高位側壁梗塞","急性下後壁梗塞","急性後壁梗塞"],"answer":[3],"img":"q418.webp"},{"n":419,"case":"閉塞責任血管はどこが考えられるか。2 つ選びなさい。","choices":["左前下行枝近位部","左前下行枝遠位部","左主幹部","右冠動脈近位部","左回旋枝"],"answer":[0,2],"img":"q419.webp"},{"n":420,"case":"診断の候補となるものはどれか。2 つ答えなさい。","choices":["急性後壁心筋梗塞","急性前壁梗塞","急性右室梗塞","急性下壁心筋梗塞","陳旧性右室梗塞"],"answer":[2,3],"img":"q420.webp"},{"n":421,"case":"","choices":["心房細動","洞性徐脈","洞停止","完全房室ブロック","洞房ブロック"],"answer":[0],"img":"q421.webp"},{"n":422,"case":"","choices":["変行伝導を伴う心房粗動","変行伝導を伴う心房性頻拍","心室性頻拍"],"answer":[0],"img":"q422.webp"},{"n":423,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","洞性徐脈"],"answer":[1],"img":"q423.webp"},{"n":424,"case":"","choices":["急性下壁梗塞","急性後壁梗塞","肥大型心筋症","正常"],"answer":[2],"img":"q424.webp"},{"n":425,"case":"","choices":["高カリウム血症","高ナトリウム血症","低カリウム血症","高マグネシウム血症"],"answer":[2],"img":"q425.webp"},{"n":426,"case":"","choices":["心房細動","様々なブロックを伴う心房粗動","多源性心房頻拍"],"answer":[2],"img":"q426.webp"},{"n":427,"case":"考えられるものを2 つ選びなさい。","choices":["右脚ブロック","左脚ブロック","左脚前枝ブロック","左脚後枝ブロック"],"answer":[0,2],"img":"q427.webp"},{"n":428,"case":"","choices":["右脚ブロック","左脚ブロック","左脚前枝ブロック","間欠的1 度房室ブロック","左脚後枝ブロッ"],"answer":[1,3],"img":"q428.webp"},{"n":429,"case":"誤っている所見はどれか。２つ答えなさい。","choices":["非Ｑ波心筋梗塞","洞性徐脈","房室接合部調律","洞停止","Osborne 波"],"answer":[0,3],"img":"q429.webp"},{"n":430,"case":"","choices":["心房粗動","心房細動","心房頻拍"],"answer":[2],"img":"q430.webp"},{"n":431,"case":"","choices":["ブルガダ症候群(Coved 型)","ブルガダ症候群(saddleback 型)"],"answer":[0],"img":"q431.webp"},{"n":432,"case":"","choices":["1 度房室ブロック","2 度房室ブロック","3 度房室ブロック"],"answer":[2],"img":"q432.webp"},{"n":433,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","洞性徐脈"],"answer":[1],"img":"q433.webp"},{"n":434,"case":"","choices":["心房粗動","心房細動","心房頻拍"],"answer":[0],"img":"q434.webp"},{"n":435,"case":"","choices":["変行伝導を伴う心房細動","ＷＰＷ症候群を伴う心房細動","多形性心室性頻拍"],"answer":[0],"img":"q435.webp"},{"n":436,"case":"","choices":["洞調律","房室接合部調律","心室調律"],"answer":[1],"img":"q436.webp"},{"n":437,"case":"","choices":["洞性頻脈","上室性頻拍","心房粗動","促進性心室固有調律","心房細動"],"answer":[3],"img":"q437.webp"},{"n":438,"case":"","choices":["1 度房室ブロック","2 度房室ブロック","3 度房室ブロック"],"answer":[2],"img":"q438.webp"},{"n":439,"case":"心房粗動の伝導はどれか。","choices":["2：1 伝導","3：1 伝導","4：1 伝導"],"answer":[0],"img":"q439.webp"},{"n":440,"case":"","choices":["心房粗動","洞性頻脈","多源性心房頻拍","上室性頻拍"],"answer":[1],"img":"q440.webp"},{"n":441,"case":"考えられるものを2 つ答えなさい。","choices":["右脚ブロック","左脚ブロック","左脚前枝ブロック","左脚後枝ブロック"],"answer":[0,2],"img":"q441.webp"},{"n":442,"case":"考えられる病態はどれか。","choices":["くも膜下出血","低カリウム血症","高カリウム血症","低体温症"],"answer":[0],"img":"q442.webp"},{"n":443,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","高度房室ブロック","洞性徐脈"],"answer":[1],"img":"q443.webp"},{"n":444,"case":"閉塞責任血管はどこが考えられるか。2 つ選びなさい。","choices":["左前下行枝近位部","左前下行枝遠位部","左主幹部","右冠動脈近位部","左回旋枝"],"answer":[0,2],"img":"q444.webp"},{"n":445,"case":"","choices":["イプシロン波","巨大陰性T 波","PQ 短絡","Osborn 波","ＱＴ延長"],"answer":[4],"img":"q445.webp"},{"n":446,"case":"","choices":["1 度房室ブロック","2 度房室ブロック","3 度房室ブロック"],"answer":[2],"img":"q446.webp"},{"n":447,"case":"","choices":["心房細動","可変長房室ブロックを伴う心房粗動","多源性心房性頻拍"],"answer":[2],"img":"q447.webp"},{"n":448,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","完全房室ブロック","洞性頻脈"],"answer":[3],"img":"q448.webp"},{"n":449,"case":"心房粗動の伝導はどれか。","choices":["1：1 伝導","2：1 伝導","3：1 伝導","4：1 伝導"],"answer":[1],"img":"q449.webp"},{"n":450,"case":"考えられるものを2 つ答えなさい。","choices":["心室補充調律","高カリウム血症","低マグネシウム血症","房室接合部調律","ST 上昇"],"answer":[0,1],"img":"q450.webp"},{"n":451,"case":"","choices":["洞性頻脈","上室性頻拍","心房粗動","促進性房室接合部調律","心房細動"],"answer":[0],"img":"q451.webp"},{"n":452,"case":"","choices":["洞性頻脈","上室性頻拍","心房粗動","促進性房室接合部調律","心房細動"],"answer":[2],"img":"q452.webp"},{"n":453,"case":"","choices":["1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型２度房室ブロック","完全房室ブロック","洞性頻脈"],"answer":[3],"img":"q453.webp"},{"n":454,"case":"","choices":["心房性期外収縮","２度房室ブロック","3 度房室ブロック","心房細動"],"answer":[0],"img":"q454.webp"},{"n":455,"case":"","choices":["心室性頻拍","変行伝導を伴う上室性頻拍","変行伝導を伴う洞性頻脈","変行伝導を伴う心房性頻拍"],"answer":[3],"img":"q455.webp"},{"n":456,"case":"考えられる病態はどれか。","choices":["低体温症","高カリウム血症","ジギタリス中毒","タコつぼ型心筋症","三環系うつ薬過量内服"],"answer":[4],"img":"q456.webp"},{"n":457,"case":"","choices":["心室補充調律","高カリウム血症","低マグネシウム血症","低カリウム血症","低ナトリウム血症"],"answer":[3],"img":"q457.webp"},{"n":458,"case":"考えられる病態はどれか","choices":["肺塞栓","不安定狭心症","ジゴキシン中毒","タコつぼ型心筋症","三環系うつ薬過量内服"],"answer":[2],"img":"q458.webp"},{"n":459,"case":"どのような状態が考えられるか","choices":["心室補充調律","高カリウム血症","QT延長","低カリウム血症","低ナトリウム血症"],"answer":[2],"img":"q459.webp"},{"n":460,"case":"","choices":["洞調律","心室期外収縮","促進性心室固有調律","房室接合部調律","心房粗動"],"answer":[2],"img":"q460.webp"},{"n":461,"case":"考えられる状態はどれか。","choices":["急性心筋虚血","高カリウム血症","急性心膜炎","左室肥大","早期再分極"],"answer":[1],"img":"q461.webp"},{"n":462,"case":"","choices":["急性後壁心筋梗塞","急性前壁梗塞","急性右室梗塞","急性下壁心筋梗塞","陳旧性右室梗塞"],"answer":[2,3],"img":"q462.webp"},{"n":463,"case":"","choices":["洞性頻脈","上室性頻拍","心房粗動","促進性房室接合部調律","心房細動"],"answer":[2],"img":"q463.webp"},{"n":464,"case":"虚血の考えられる部位はどこか。","choices":["前壁","側壁","下壁","後壁"],"answer":[2],"img":"q464.webp"},{"n":465,"case":"","choices":["前壁","側壁","下壁","後壁"],"answer":[2],"img":"q465.webp"},{"n":466,"case":"","choices":["心室性頻拍","心房細動","心室期外収縮","3 度房室ブロック","促進性心室固有調律"],"answer":[0],"img":"q466.webp"},{"n":467,"case":"","choices":["変行伝導を伴う心房細動","ＷＰＷ症候群を伴う心房細動","多形性心室性頻拍","多源性心房性頻拍"],"answer":[0],"img":"q467.webp"},{"n":468,"case":"","choices":["変行伝導を伴う心房細動","ＷＰＷ症候群を伴う心房細動","多形性心室性頻拍","多源性心房性頻拍"],"answer":[1],"img":"q468.webp"},{"n":469,"case":"考えられる状態はどれか。","choices":["急性心筋虚血","低体温症","急性心膜炎","左室肥大","早期再分極"],"answer":[1],"img":"q469.webp"},{"n":470,"case":"考えられるものを2 つ答えなさい。","choices":["右脚ブロック","左脚ブロック","左脚前枝ブロック","左脚後枝ブロック","一度房室ブロック"],"answer":[0,2],"img":"q470.webp"},{"n":471,"case":"","choices":["洞調律","異所性心房調律","房室接合部調律","心室固有調律"],"answer":[1],"img":"q471.webp"},{"n":472,"case":"どの電極のつけ間違えか。","choices":["右手と左手","右足と左足","Ｖ１とV2"],"answer":[2],"img":"q472.webp"},{"n":473,"case":"除細動と硫酸マグネシウム投与。考えられるものを2 つ答えなさい。","choices":["促進性房室接合部調律","低電位","ST 上昇","ＱＴ延長","T 波交互現象"],"answer":[3,4],"img":"q473.webp"},{"n":474,"case":"考えられる状態はどれか。","choices":["洞不全症候群","1 度房室ブロック","ウェンケバッハ型2 度房室ブロック","モビッツⅡ型2 度房室ブロック","Blockd ＡＰＣ"],"answer":[2],"img":"q474.webp"},{"n":475,"case":"","choices":["洞性徐脈","陰性T 波","右軸偏位","左脚ブロック","右房負荷"],"answer":[1],"img":"q475.webp"},{"n":476,"case":"","choices":["急性心筋梗塞","早期再分極","たこつぼ心筋症","心膜炎","AVRC"],"answer":[1],"img":"q476.webp"},{"n":477,"case":"","choices":["心房細動","Common Type AFL","Reverse Common Type AFL","Uncommon Type AFL","AVRC"],"answer":[1],"img":"q477.webp"},{"n":478,"case":"起源として正しいものはどれか。","choices":["右室流出路","左室心尖部","左室流出路","左脚前枝","左脚後枝"],"answer":[4],"img":"q478.webp"},{"n":479,"case":"","choices":["心室細動","心房粗動","高度房室ブロック","左右電極の付け間違い","筋電図"],"answer":[1],"img":"q479.webp"},{"n":480,"case":"","choices":["WPW 症候群(A 型)","心室補充調律","右脚ブロック","左脚後枝ブロック","心房期外収縮"],"answer":[3],"img":"q480.webp"},{"n":481,"case":"","choices":["1 度房室ブロック","巨大陰性T 波","2：1 房室ブロック","左脚ブロック"],"answer":[2],"img":"q481.webp"},{"n":482,"case":"","choices":["前壁中隔梗塞","急性心膜炎","急性心筋炎","Brugada 症候群","早期再分極"],"answer":[2],"img":"q482.webp"},{"n":483,"case":"","choices":["心内膜下梗塞","たこつぼ型心筋症","肥大型心筋症","急性肺塞栓","急性前壁梗塞"],"answer":[3],"img":"q483.webp"},{"n":484,"case":"","choices":["洞性徐脈","右軸偏位","ＱＴ延長","右房拡大"],"answer":[2],"img":"q484.webp"},{"n":485,"case":"","choices":["変行伝導を伴うＡＶＮＲＴ","変行伝導を伴う心房粗動","心室頻拍","偽性心室頻拍","心室細動"],"answer":[2],"img":"q485.webp"},{"n":486,"case":"起源として、あてはまるものを答えなさい。","choices":["右室流出路","左室心尖部","左室流出路","左脚前枝","左脚後枝"],"answer":[0],"img":"q486.webp"},{"n":487,"case":"","choices":["右脚ブロック","ブルガダ型心電図","前壁梗塞","QT 延長症候群","後壁梗塞"],"answer":[1],"img":"q487.webp"},{"n":488,"case":"病変の責任血管としてもっとも考えられるものはどれか。","choices":["ＬＡＤ近位部","Wrapped LAD の遠位部","LAD 遠位部","右冠動脈の近位部","左回旋枝"],"answer":[1],"img":"q488.webp"},{"n":489,"case":"","choices":["右脚ブロック","右軸偏位","左軸偏位","左脚ブロック"],"answer":[3],"img":"q489.webp"},{"n":490,"case":"当てはまるものを2 つ答えなさい。","choices":["側壁梗塞","前壁梗塞","下壁梗塞","後壁梗塞"],"answer":[0,2],"img":"q490.webp"},{"n":491,"case":"","choices":["左脚後枝ブロック","時計方向回転","ＱＴ延長","右房拡大","正常洞調律"],"answer":[4],"img":"q491.webp"},{"n":492,"case":"","choices":["心筋虚血","低カリウム血症","高カリウム血症","拡張型心筋症","心尖部肥大型心筋症"],"answer":[2],"img":"q492.webp"},{"n":493,"case":"","choices":["洞不全症候群","房室接合部補充調律","時計方向回転","ST 上昇","完全房室ブロック"],"answer":[4],"img":"q493.webp"},{"n":494,"case":"当てはまるものを2 つ答えなさい。","choices":["急性下壁梗塞","急性後側壁心筋梗塞","急性右室梗塞","急性前壁梗塞"],"answer":[0,2],"img":"q494.webp"},{"n":495,"case":"","choices":["右胸心","右軸偏位","側壁梗塞","胸部誘導のつけ間違い","四肢誘導のつけ間違い"],"answer":[4],"img":"q495.webp"},{"n":496,"case":"電極が逆になっている部位はどこか。","choices":["Ⅴ1 とⅤ2","Ⅴ2 とⅤ3","Ⅴ3 とⅤ4","Ⅴ4 とⅤ5","Ⅴ5 とⅤ6"],"answer":[0],"img":"q496.webp"},{"n":497,"case":"かんがえられるものはどれか。","choices":["右胸心","右軸偏位","側壁梗塞","胸部誘導のつけ間違い","四肢誘導のつけ間違い"],"answer":[0],"img":"q497.webp"},{"n":498,"case":"","choices":["Brugada 症候群","肥大型心筋症","不整脈原性右室心筋症","QT 延長症候群","ＷＰＷ症候群"],"answer":[2],"img":"q498.webp"},{"n":499,"case":"かんがえられるものはどれか。","choices":["発作性上室頻拍","心房粗動","WPW 症候群＋心房細動","左室起源特発性心室頻拍","右室流出路起源特発性心室頻拍"],"answer":[3],"img":"q499.webp"},{"n":500,"case":"あてはまるものを2 つこたえなさい。","choices":["左脚ブロック","完全右脚ブロック","左脚前枝ブロック","左脚後枝ブロック","1 度房室ブロック"],"answer":[1,2],"img":"q500.webp"}]};
+const QUESTIONS = DATA.questions; // {n, case, choices[], answer[] (0-based), img}
+const BYNUM = {};
+QUESTIONS.forEach(q => BYNUM[q.n] = q);
+const CIRCLED = ["①","②","③","④","⑤","⑥","⑦","⑧"];
+const LSKEY = "ecg500dock_v1";
+
+let store = loadStore();
+function loadStore(){
+  try {
+    const s = JSON.parse(localStorage.getItem(LSKEY) || "null");
+    if (s && typeof s === "object") return Object.assign({nextSeq:1, wrong:[], hist:{}}, s);
+  } catch(e) {}
+  return {nextSeq:1, wrong:[], hist:{}};
+}
+function saveStore(){ try { localStorage.setItem(LSKEY, JSON.stringify(store)); } catch(e) {} }
+function recordResult(num, picked, ok){
+  store.hist[num] = { p: picked, ok: ok };
+  const wi = store.wrong.indexOf(num);
+  if (ok && wi >= 0) store.wrong.splice(wi, 1);
+  if (!ok && wi < 0) { store.wrong.push(num); store.wrong.sort((a,b) => a-b); }
+  saveStore();
+}
+
+let mode = "seq";        // seq | random | wrong
+let queue = [];          // 出題する問題番号の配列
+let pos = 0;             // queue内の位置
+let session = {};        // num -> {picked:[], ok:bool}
+let picked = [];         // 現在の問題の選択中（0-based）
+let locked = false;
+
+const $ = id => document.getElementById(id);
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  const el = $(id);
+  requestAnimationFrame(()=> requestAnimationFrame(()=> el.classList.add("on")));
+  window.scrollTo({top:0});
+}
+function shuffle(a){
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function refreshStart(){
+  const done = Object.keys(store.hist).length;
+  const okCount = Object.values(store.hist).filter(h => h.ok).length;
+  const pl = $("prog-line");
+  if (done > 0) {
+    pl.hidden = false;
+    pl.textContent = "これまでの記録： " + done + " / 500問に回答（正解 " + okCount + "問）／ 間違えた問題 " + store.wrong.length + "問";
+  } else {
+    pl.hidden = true;
+  }
+  const seqBtn = $("btn-seq");
+  if (store.nextSeq > 500) {
+    seqBtn.innerHTML = "順番どおりに解く（20問）<span class='bsub'>全500問を解き終わりました。最初から解きます</span>";
+  } else if (store.nextSeq > 1) {
+    seqBtn.innerHTML = "順番どおりに解く（20問）<span class='bsub'>つづきは問題 " + store.nextSeq + " から</span>";
+  } else {
+    seqBtn.textContent = "順番どおりに解く（20問）";
+  }
+  const wBtn = $("btn-wrong");
+  if (store.wrong.length > 0) {
+    wBtn.disabled = false;
+    wBtn.textContent = "間違えた問題だけ解く（" + Math.min(store.wrong.length, 20) + "問）";
+  } else {
+    wBtn.disabled = true;
+    wBtn.textContent = "間違えた問題だけ解く（まだありません）";
+  }
+}
+
+function startSession(m){
+  mode = m;
+  session = {};
+  pos = 0;
+  if (m === "seq") {
+    let start = store.nextSeq > 500 ? 1 : store.nextSeq;
+    queue = [];
+    for (let n = start; n <= 500 && queue.length < 20; n++) queue.push(n);
+  } else if (m === "random") {
+    queue = shuffle(QUESTIONS.map(q => q.n)).slice(0, 20);
+  } else {
+    queue = store.wrong.slice(0, 20);
+  }
+  if (queue.length === 0) return;
+  show("scr-quiz");
+  renderQ();
+}
+
+function renderQ(){
+  const num = queue[pos];
+  const q = BYNUM[num];
+  locked = false;
+  picked = [];
+  $("q-no").textContent = "問題 " + num;
+  $("q-count").textContent = (pos + 1) + " / " + queue.length;
+  $("q-bar").style.width = (pos / queue.length * 100) + "%";
+  const img = $("q-img");
+  img.src = q.img;
+  $("wave-box").classList.remove("zoom");
+  $("btn-zoom").textContent = "波形を拡大する";
+  if (q.case) {
+    $("q-casebox").hidden = false;
+    $("q-case").textContent = q.case;
+  } else {
+    $("q-casebox").hidden = true;
+  }
+  const multi = q.answer.length > 1;
+  $("q-ask").innerHTML = multi
+    ? "当てはまるものをすべて選んでください。<span class='multitag'>複数選択</span>"
+    : "当てはまるものを1つ選んでください。";
+  $("btn-answer").hidden = !multi;
+  $("btn-answer").disabled = true;
+  $("q-explain").hidden = true;
+  window.scrollTo({ top: 0 });
+  $("q-choices").innerHTML = q.choices.map((c, i) =>
+    '<button class="choice" data-i="' + i + '"><span class="cnum">' + (i + 1) + '</span><span>' + escapeHtml(c) + "</span></button>"
+  ).join("");
+  document.querySelectorAll(".choice").forEach(btn => {
+    btn.addEventListener("click", () => tapChoice(btn));
+  });
+}
+function escapeHtml(s){
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function tapChoice(btn){
+  if (locked) return;
+  const q = BYNUM[queue[pos]];
+  const i = parseInt(btn.dataset.i, 10);
+  if (q.answer.length > 1) {
+    const k = picked.indexOf(i);
+    if (k >= 0) { picked.splice(k, 1); btn.classList.remove("picked"); }
+    else { picked.push(i); btn.classList.add("picked"); }
+    $("btn-answer").disabled = picked.length === 0;
+  } else {
+    picked = [i];
+    judge();
+  }
+}
+$("btn-answer").addEventListener("click", () => { if (!locked && picked.length > 0) judge(); });
+
+function judge(){
+  locked = true;
+  const num = queue[pos];
+  const q = BYNUM[num];
+  const sel = picked.slice().sort((a, b) => a - b);
+  const ans = q.answer.slice().sort((a, b) => a - b);
+  const ok = sel.length === ans.length && sel.every((v, i) => v === ans[i]);
+  session[num] = { picked: sel, ok: ok };
+  recordResult(num, sel, ok);
+  document.querySelectorAll(".choice").forEach(b => {
+    const i = parseInt(b.dataset.i, 10);
+    if (ans.indexOf(i) >= 0) b.classList.add("correct");
+    else if (sel.indexOf(i) >= 0) b.classList.add("wrong");
+    b.disabled = true;
+  });
+  $("btn-answer").hidden = true;
+  const res = $("ex-res");
+  res.className = "exres " + (ok ? "ok" : "ng");
+  res.innerHTML = ok ? "○ 正解" : "× 不正解";
+  const ansText = ans.map(i => CIRCLED[i] + " " + escapeHtml(q.choices[i])).join("　");
+  let html = "正解は <b>" + ansText + "</b>";
+  if (!ok) {
+    html += "<br>あなたの回答： " + sel.map(i => CIRCLED[i] + " " + escapeHtml(q.choices[i])).join("　");
+  }
+  $("ex-ans").innerHTML = html;
+  $("btn-next").textContent = (pos === queue.length - 1) ? "診断書を見る" : "次の問題へ";
+  $("q-bar").style.width = ((pos + 1) / queue.length * 100) + "%";
+  $("q-explain").hidden = false;
+  setTimeout(() => $("q-explain").scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+}
+$("btn-next").addEventListener("click", () => {
+  pos++;
+  if (pos < queue.length) { renderQ(); }
+  else { finishSession(); }
+});
+$("btn-quit").addEventListener("click", () => { refreshStart(); show("scr-start"); });
+$("btn-zoom").addEventListener("click", () => {
+  const box = $("wave-box");
+  const on = box.classList.toggle("zoom");
+  $("btn-zoom").textContent = on ? "拡大を閉じる" : "波形を拡大する";
+});
+$("btn-seq").addEventListener("click", () => startSession("seq"));
+$("btn-random").addEventListener("click", () => startSession("random"));
+$("btn-wrong").addEventListener("click", () => { if (store.wrong.length > 0) startSession("wrong"); });
+$("btn-reset").addEventListener("click", () => {
+  if (confirm("記録（進み具合・間違えた問題・回答履歴）をすべて消します。よろしいですか？")) {
+    store = {nextSeq: 1, wrong: [], hist: {}};
+    saveStore();
+    refreshStart();
+  }
+});
+$("btn-home").addEventListener("click", () => { refreshStart(); show("scr-start"); });
+$("btn-retry-wrong").addEventListener("click", () => { if (store.wrong.length > 0) startSession("wrong"); });
+$("btn-next-set").addEventListener("click", () => startSession("seq"));
+
+function rankOf(pct){
+  if (pct >= 90) return "A";
+  if (pct >= 75) return "B";
+  if (pct >= 60) return "C";
+  return "D";
+}
+function commentOf(pct){
+  if (pct >= 90) return "この範囲では、安定して読めています。落とした問題があれば、そこだけ確認してください。";
+  if (pct >= 75) return "大枠は読めています。落とした問題が、そのまま弱点です。";
+  if (pct >= 60) return "問題ごとの差が大きい結果です。間違えた問題の解き直しから始めるのが近道です。";
+  return "間違えた問題が多く残りました。まずは解き直しで、波形と正解を見比べるところから始めてください。";
+}
+function finishSession(){
+  if (mode === "seq") {
+    store.nextSeq = queue[queue.length - 1] + 1;
+    saveStore();
+  }
+  const total = queue.length;
+  const score = queue.reduce((s, n) => s + (session[n] && session[n].ok ? 1 : 0), 0);
+  const pct = Math.round(score / total * 100);
+  const now = new Date();
+  const ymd = now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日";
+  $("cert-date").textContent = "発行日：" + ymd;
+  $("cert-no").textContent = "No. " + now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0") + "-" + String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
+  $("res-mode").textContent = mode === "seq" ? "今回の結果（順番どおり）" : mode === "random" ? "今回の結果（ランダム）" : "今回の結果（解き直し）";
+  $("res-score").textContent = score;
+  $("res-total").textContent = " / " + total + "問 正解";
+  $("res-rank").textContent = rankOf(pct);
+  $("res-comment").textContent = commentOf(pct) + "（正答率 " + pct + "%）";
+  $("res-qlist").innerHTML = queue.map(n => {
+    const q = BYNUM[n];
+    const s = session[n];
+    const ok = s && s.ok;
+    const ansText = q.answer.map(i => CIRCLED[i] + " " + escapeHtml(q.choices[i])).join("　");
+    let sub = "正解：" + ansText;
+    if (!ok && s) sub += '<small class="mine" style="display:block">あなたの回答：' + s.picked.map(i => CIRCLED[i] + " " + escapeHtml(q.choices[i])).join("　") + "</small>";
+    return '<div class="qrow"><span class="mark ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○' : '×') + '</span>' +
+      '<span class="qname">問題 ' + n + '<small>' + sub + '</small></span></div>';
+  }).join("");
+  const done = Object.keys(store.hist).length;
+  const okCount = Object.values(store.hist).filter(h => h.ok).length;
+  $("cert-foot").innerHTML =
+    "通算の記録： " + done + " / 500問に回答（正解 " + okCount + "問）／ 間違えた問題 " + store.wrong.length + "問が記録されています。<br>" +
+    "問題・波形・正解は、問題集『心電図問題500問』の掲載内容と解答キーに基づきます。本ドックは学習用の判読チェックであり、医療診断ではありません。";
+  const wrongInSession = queue.filter(n => session[n] && !session[n].ok);
+  $("btn-retry-wrong").hidden = wrongInSession.length === 0;
+  $("btn-next-set").hidden = !(mode === "seq" && store.nextSeq <= 500);
+  show("scr-result");
+}
+refreshStart();
+</script>
+</body>
+</html>

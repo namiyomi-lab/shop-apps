@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>刺激伝導系シミュレーター 房室ブロック＋洞房ブロック編（試作）</title>
+<style>
+  :root{
+    --navy:#16324f; --navy2:#1f4e79; --coral:#ef6461; --pink:#f2a0a5; --rose:#e56b8c;
+    --cream:#fdf8f2; --card:#ffffff; --ink:#22303c; --mut:#5b6b78;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{background:var(--cream); color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;}
+  .wrap{max-width:560px; margin:0 auto; padding:10px 12px 28px}
+  header.top{padding:8px 2px 2px}
+  header.top h1{font-size:20px; margin:0; color:var(--navy); letter-spacing:.02em; line-height:1.35}
+  header.top p{margin:4px 0 0; font-size:12.5px; color:var(--mut); line-height:1.55}
+  .badge-proto{display:inline-block; background:var(--navy); color:#fff; font-size:11px;
+    border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:2px}
+  section.card{background:var(--card); border:1px solid #eadfd2; border-radius:16px;
+    padding:12px; margin-top:12px; box-shadow:0 2px 10px rgba(22,50,79,.06)}
+  section.card h2{font-size:15px; margin:0 0 8px; color:var(--navy)}
+  section.card h2 .sub{font-size:11px; color:var(--mut); font-weight:400; margin-left:6px}
+  .steps{margin:0; padding:0; list-style:none}
+  .steps li{display:flex; gap:9px; padding:6px 0; border-bottom:1px dashed #eee0cd; font-size:12.5px; line-height:1.5}
+  .steps li:last-child{border-bottom:0}
+  .steps .n{flex:0 0 auto; width:21px; height:21px; border-radius:50%; background:var(--navy); color:#fff;
+    font-size:11.5px; font-weight:700; text-align:center; line-height:21px; margin-top:1px}
+  .steps b{color:var(--navy)}
+  .steps .wv{color:#b03a37; font-weight:700}
+  .stepsNote{font-size:11.5px; color:var(--mut); line-height:1.55; margin:8px 0 0}
+  .patGrid{display:flex; flex-wrap:wrap; gap:8px}
+  button.pat{flex:1 1 46%; min-width:150px; border:2px solid #e7dbc9; background:#fffdf9;
+    border-radius:12px; padding:8px 9px 7px; text-align:left; cursor:pointer; font-family:inherit}
+  button.pat .nm{font-size:13.5px; font-weight:700; color:var(--navy); display:block; line-height:1.3}
+  button.pat .gl{font-size:11px; color:var(--mut); display:block; margin-top:2px; line-height:1.4}
+  button.pat.on{border-color:var(--coral); background:#fff3f0; box-shadow:0 0 0 2px rgba(239,100,97,.25)}
+  #escRow{display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #e7dbc9}
+  #escRow .lab{font-size:12px; color:var(--mut); font-weight:700; margin-bottom:6px}
+  .segRow{display:flex; gap:8px; flex-wrap:wrap}
+  button.seg2{flex:1 1 40%; border:2px solid #e7dbc9; background:#fffdf9; border-radius:12px;
+    padding:7px 9px; text-align:left; cursor:pointer; font-family:inherit}
+  button.seg2 .nm{font-size:12.5px; font-weight:700; color:var(--navy); display:block}
+  button.seg2 .gl{font-size:10.5px; color:var(--mut); display:block; margin-top:1px; line-height:1.35}
+  button.seg2.on{border-color:var(--navy2); background:#eef4fa; box-shadow:0 0 0 2px rgba(31,78,121,.2)}
+  .modeRow{display:flex; gap:8px; margin-bottom:10px}
+  .modeRow button{flex:1}
+  #secWrap{position:relative; border-radius:12px; overflow:hidden;
+    background:linear-gradient(180deg,#fff8ef 0%,#fdeee6 100%); border:1px solid #f0e2d2}
+  #secSvg{display:block; width:100%; height:auto}
+  #caption{margin-top:10px; background:#16324f; color:#fff; border-radius:10px;
+    padding:8px 11px; font-size:13px; line-height:1.5; min-height:38px}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+  .chip{font-size:11.5px; border-radius:999px; padding:3px 10px; background:#f4ece2; color:#5b4a3a}
+  .chip b{color:var(--navy)}
+  .chip.hot{background:#ffe3e1; color:#8c2f2c}
+  .controls{display:flex; gap:8px; flex-wrap:wrap; align-items:stretch; margin-top:10px}
+  button.ctl{border:2px solid #e7dbc9; background:#fffdf9; border-radius:999px; padding:7px 14px;
+    font-family:inherit; font-size:12.5px; font-weight:700; color:var(--navy); cursor:pointer}
+  button.ctl.on{border-color:var(--coral); background:#fff3f0}
+  button.ctl:disabled{opacity:.38; cursor:default}
+  .spdGroup{display:flex; border:2px solid #e7dbc9; border-radius:999px; overflow:hidden}
+  .spdGroup button{border:0; background:#fffdf9; padding:7px 12px; font-family:inherit;
+    font-size:12.5px; font-weight:700; color:var(--mut); cursor:pointer}
+  .spdGroup button.on{background:var(--navy); color:#fff}
+  .ctlLab{font-size:11px; color:var(--mut); align-self:center; margin-right:-2px}
+  #phaseUI{margin-top:10px}
+  .phNav{display:flex; align-items:center; gap:8px}
+  .phNav #phLabel{flex:1; text-align:center; font-size:13px; font-weight:700; color:var(--navy); line-height:1.4}
+  #phText{margin-top:9px; background:#fff7ee; border:1.5px solid #f0dcc4; border-radius:10px;
+    padding:9px 11px; font-size:13px; line-height:1.65; min-height:64px}
+  #phText b{color:#b03a37}
+  .phDots{display:flex; gap:6px; justify-content:center; margin-top:9px}
+  .phDots button{width:11px; height:11px; border-radius:50%; border:2px solid #d8c6ac; background:#fffdf9; padding:0; cursor:pointer}
+  .phDots button.on{background:var(--coral); border-color:var(--coral)}
+  #stripHead{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:4px}
+  #focusName{font-size:15px; font-weight:700; color:var(--navy)}
+  #focusNote{font-size:10.5px; color:var(--mut); text-align:right; line-height:1.4}
+  #strip{display:block; width:100%; height:112px; background:#fffdf8; border:1px solid #eee0cd; border-radius:10px}
+  .leadGrid{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px}
+  .leadCell{background:#fffdf8; border:1.5px solid #eee0cd; border-radius:9px; padding:3px 4px 2px; cursor:pointer}
+  .leadCell.on{border-color:var(--coral); box-shadow:0 0 0 2px rgba(239,100,97,.22)}
+  .leadCell .lh{display:flex; justify-content:space-between; align-items:center; padding:0 1px}
+  .leadCell .ln{font-size:11px; font-weight:700; color:var(--navy)}
+  .leadCell canvas{display:block; width:100%; height:52px}
+  .note{font-size:11px; color:var(--mut); line-height:1.55; margin-top:8px}
+  #whyBody{font-size:13px; line-height:1.75; color:var(--ink)}
+  #whyBody b{color:var(--navy)}
+  #whyBody .pt{display:inline-block; background:#ffe9e7; color:#8c2f2c; border-radius:6px;
+    padding:0 7px; font-size:11.5px; font-weight:700; margin-right:4px}
+  .method p{font-size:12px; line-height:1.7; color:var(--ink); margin:6px 0}
+  .method .cred{font-size:10.5px; color:var(--mut); line-height:1.6; border-top:1px dashed #e7dbc9; padding-top:8px}
+  .legendRow{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+  .legendRow .chip b{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>刺激伝導系シミュレーター<span class="badge-proto">試作</span></h1>
+    <p>心臓の中の「電気の通り道」を、断面図のアニメーションで見る教材です。電気がどこで遅れ、どこで止まるかを見ると、心電図の波形がなぜそうなるかが分かります。</p>
+  </header>
+
+  <section class="card">
+    <h2>0. 電気が心臓をどう進むか</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><span><b>洞結節</b>（電気の出発点。心臓のペースメーカー）で電気が生まれます。</span></li>
+      <li><span class="n">2</span><span>電気は<b>心房</b>（上の2つの部屋）に広がります。これが波形の<span class="wv">P波</span>です。</span></li>
+      <li><span class="n">3</span><span><b>房室結節</b>（心房と心室の間の中継所）で、電気は少しだけ待ちます。この間、波形は平らです。</span></li>
+      <li><span class="n">4</span><span>待ち終わると、電気は<b>ヒス束と脚</b>（心室への高速道路）を一気に下ります。</span></li>
+      <li><span class="n">5</span><span><b>心室</b>（下の2つの部屋）全体に広がります。これが<span class="wv">QRS波</span>。元に戻る過程が<span class="wv">T波</span>です。</span></li>
+    </ol>
+    <p class="stepsNote">途中のどこで問題が起きるかで、ブロックの種類が決まります。下のパターンで、止まる場所の違いを比べます。</p>
+  </section>
+
+  <section class="card">
+    <h2>1. パターンを選ぶ</h2>
+    <div class="patGrid" id="patGrid"></div>
+    <div id="escRow">
+      <div class="lab">3度房室ブロックの補充調律（心室が自力で打つ代わりのリズム）の出どころ</div>
+      <div class="segRow">
+        <button class="seg2" id="escJ" type="button"><span class="nm">房室結節の近く（接合部性）</span><span class="gl">細いQRS・40回/分くらい</span></button>
+        <button class="seg2" id="escV" type="button"><span class="nm">心室そのもの（心室性）</span><span class="gl">幅広いQRS・35回/分くらい</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="secCard">
+    <h2>2. 心臓の断面と電気の流れ<span class="sub">前から開いた断面（自作の図解）</span></h2>
+    <div class="modeRow">
+      <button class="ctl on" id="modeLive" type="button">自動で流す</button>
+      <button class="ctl" id="modePhase" type="button">フェーズで見る（1つずつ進める）</button>
+    </div>
+    <div id="secWrap">
+      <svg id="secSvg" viewBox="0 0 360 340" role="img" aria-label="心臓の断面と刺激伝導系の図">
+        <defs>
+          <filter id="wobble" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="2" seed="7" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4"/>
+          </filter>
+          <clipPath id="clipRA"><circle id="clipRAC" cx="141" cy="64" r="0"/></clipPath>
+          <clipPath id="clipLA"><circle id="clipLAC" cx="198" cy="118" r="0"/></clipPath>
+          <clipPath id="clipZS"><circle id="clipZSC" cx="192" cy="214" r="0"/></clipPath>
+          <clipPath id="clipZA"><circle id="clipZAC" cx="216" cy="290" r="0"/></clipPath>
+          <clipPath id="clipZW"><circle id="clipZWC" cx="182" cy="240" r="0"/></clipPath>
+        </defs>
+
+        <!-- ===== 大血管（輪郭に連続する管として描く） ===== -->
+        <g filter="url(#wobble)">
+          <path d="M104 2 L136 2 L134 60 C126 70 112 70 106 60 Z" fill="#86a6c4"/>
+          <path d="M110 292 L140 292 L138 338 L112 338 Z" fill="#86a6c4"/>
+          <path d="M198 92 C194 58 202 34 222 26 C240 19 258 27 262 42 L246 52 C240 41 227 41 219 51 C211 61 211 76 214 92 Z" fill="#d96a63"/>
+          <path d="M150 80 C146 62 137 49 123 42 L131 28 C152 36 167 51 173 72 Z" fill="#7fa3c8"/>
+          <!-- 心臓の輪郭(心筋の塊) -->
+          <path d="M120 54 C92 62 74 92 74 128 C74 168 84 206 100 244 C114 278 134 306 162 315 C190 323 220 320 238 304 C264 282 282 242 283 196 C284 154 276 114 254 90 C240 74 220 66 200 68 C176 58 146 48 120 54 Z"
+                fill="#f3bda6" stroke="#16324f" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- 心腔（中隔は組織として残る） -->
+          <path d="M128 84 C104 84 90 104 90 130 C90 158 106 176 128 176 C152 176 166 156 166 128 C166 102 152 84 128 84 Z"
+                fill="#fff1e6" stroke="#c97b5e" stroke-width="1.6"/>
+          <path d="M230 86 C208 86 196 104 196 128 C196 154 210 170 230 170 C252 170 264 152 264 126 C264 102 252 86 230 86 Z"
+                fill="#fff1e6" stroke="#c97b5e" stroke-width="1.6"/>
+          <path d="M140 196 C112 196 98 220 100 248 C102 274 118 292 140 292 C160 292 170 268 168 238 C166 210 158 196 140 196 Z"
+                fill="#fff1e6" stroke="#c97b5e" stroke-width="1.6"/>
+          <path d="M226 192 C202 192 190 214 192 244 C194 272 206 296 224 296 C244 296 254 270 254 238 C254 208 246 192 226 192 Z"
+                fill="#fff1e6" stroke="#c97b5e" stroke-width="1.6"/>
+          <g font-size="11" fill="#a05244" text-anchor="middle" font-weight="700">
+            <text x="127" y="134">右房</text>
+            <text x="230" y="132">左房</text>
+            <text x="132" y="248">右室</text>
+            <text x="224" y="246">左室</text>
+          </g>
+          <g font-size="9.5" fill="#5b6b78" font-weight="700">
+            <text x="6" y="24">上大静脈</text>
+            <text x="6" y="104">肺動脈</text>
+            <text x="6" y="326">下大静脈</text>
+            <text x="292" y="18" text-anchor="end">大動脈</text>
+          </g>
+          <g stroke="#5b6b78" stroke-width="0.8" opacity="0.6">
+            <path d="M56 22 L106 12" /><path d="M54 102 L138 56" />
+            <path d="M58 324 L112 320" /><path d="M294 20 L262 34" />
+          </g>
+        </g>
+
+        <!-- ===== 興奮の広がり（心房: 右房→左房の順） ===== -->
+        <path id="excRA" clip-path="url(#clipRA)" fill="#ef6461" opacity="0"
+          d="M128 84 C104 84 90 104 90 130 C90 158 106 176 128 176 C152 176 166 156 166 128 C166 102 152 84 128 84 Z"/>
+        <path id="excLA" clip-path="url(#clipLA)" fill="#ef6461" opacity="0"
+          d="M230 86 C208 86 196 104 196 128 C196 154 210 170 230 170 C252 170 264 152 264 126 C264 102 252 86 230 86 Z"/>
+        <!-- ===== 興奮の広がり（心室: 中隔→心尖→自由壁・心基部のゾーン別） ===== -->
+        <path id="zSept" clip-path="url(#clipZS)" fill="#ef6461" opacity="0"
+          d="M170 196 L192 196 C194 228 194 264 192 296 L172 296 C169 264 169 228 170 196 Z"/>
+        <path id="zApex" clip-path="url(#clipZA)" fill="#ef6461" opacity="0"
+          d="M98 244 C120 232 150 236 176 244 C204 234 236 236 254 250 C257 272 246 294 226 298 C186 304 134 300 114 284 C100 272 94 256 98 244 Z"/>
+        <path id="zWall" clip-path="url(#clipZW)" fill="#ef6461" opacity="0"
+          d="M140 196 C112 196 98 220 100 248 C102 274 118 292 140 292 C160 292 170 268 168 238 C166 210 158 196 140 196 Z
+             M226 192 C202 192 190 214 192 244 C194 272 206 296 224 296 C244 296 254 270 254 238 C254 208 246 192 226 192 Z
+             M170 196 L192 196 C194 228 194 264 192 296 L172 296 C169 264 169 228 170 196 Z"/>
+
+        <!-- ===== 刺激伝導系 ===== -->
+        <g id="sysGroup">
+          <path d="M177 170 C179 178 181 185 183 192" fill="none" stroke="#16324f" stroke-width="5" stroke-linecap="round"/>
+          <path d="M183 192 C180 220 176 246 174 270 C173 280 170 288 164 294" fill="none" stroke="#16324f" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M175 256 C162 260 150 266 140 274" fill="none" stroke="#16324f" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M183 192 C187 202 190 210 192 220" fill="none" stroke="#16324f" stroke-width="2.6" stroke-linecap="round"/>
+          <g stroke="#16324f" stroke-width="1.5" stroke-linecap="round" fill="none">
+            <path d="M190 206 C198 202 206 200 214 200"/>
+            <path d="M192 218 C202 220 212 224 220 230"/>
+            <path d="M192 220 C198 236 204 252 208 266"/>
+            <path d="M190 214 C194 228 196 244 196 260"/>
+          </g>
+          <g stroke="#1f4e79" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.8">
+            <path d="M164 294 C156 288 148 286 138 288 M140 274 C132 272 124 274 118 280 M174 270 C168 262 166 254 168 246"/>
+            <path d="M208 266 C216 272 226 276 236 276 M220 230 C230 232 240 238 246 246 M214 200 C224 198 234 200 242 206 M196 260 C204 268 214 274 224 278"/>
+          </g>
+          <ellipse cx="141" cy="64" rx="11" ry="7.5" fill="#16324f"/>
+          <ellipse cx="175" cy="165" rx="10" ry="7" fill="#16324f"/>
+          <g font-size="11" fill="#16324f" font-weight="700">
+            <text x="8" y="58">洞結節</text>
+            <text x="292" y="162">房室結節</text>
+            <text x="296" y="208">ヒス束</text>
+            <text x="10" y="242">右脚</text>
+            <text x="306" y="248">左脚</text>
+            <text x="226" y="332">プルキンエ線維</text>
+          </g>
+          <g stroke="#16324f" stroke-width="0.9" opacity="0.65">
+            <path d="M54 56 L129 62" /><path d="M290 160 L187 164" /><path d="M294 206 L190 196" />
+            <path d="M44 240 L172 242" /><path d="M304 246 L210 242" /><path d="M252 326 L238 292" />
+          </g>
+        </g>
+
+        <!-- ===== 演出レイヤー ===== -->
+        <path id="pathSA_AV" d="M141 68 C150 98 160 130 172 158" fill="none" stroke="none"/>
+        <path id="pathHis_RB" d="M183 192 C180 220 176 246 174 270 C173 280 170 288 164 294" fill="none" stroke="none"/>
+        <path id="pathHis_LB" d="M183 192 C190 214 198 240 206 264" fill="none" stroke="none"/>
+        <g id="spark" opacity="0" transform="translate(141 64)">
+          <g stroke="#f0a13c" stroke-width="2.6" stroke-linecap="round">
+            <path d="M0 -15 L0 -9"/><path d="M11 -11 L7 -6"/><path d="M15 0 L9 0"/>
+            <path d="M-11 -11 L-7 -6"/><path d="M-15 0 L-9 0"/><path d="M0 12 L0 8"/>
+          </g>
+          <circle r="4" fill="#f0a13c"/>
+        </g>
+        <circle id="saRing" cx="141" cy="64" r="15" fill="none" stroke="#ef6461" stroke-width="2.2" stroke-dasharray="4 4" opacity="0"/>
+        <circle id="dwellRing" cx="175" cy="165" r="15" fill="none" stroke="#f0a13c" stroke-width="2.2" stroke-dasharray="3 4" opacity="0"/>
+        <circle id="escRing" cx="126" cy="252" r="10" fill="none" stroke="#e56b8c" stroke-width="2.4" opacity="0"/>
+        <g id="xAVN" opacity="0" stroke="#ef6461" stroke-width="3.2" stroke-linecap="round">
+          <path d="M167 157 L183 173 M183 157 L167 173"/>
+        </g>
+        <g id="xHis" opacity="0" stroke="#ef6461" stroke-width="3.2" stroke-linecap="round">
+          <path d="M175 178 L191 194 M191 178 L175 194"/>
+        </g>
+        <circle id="dotMain" r="5" fill="#ef6461" stroke="#fff" stroke-width="1.6" opacity="0"/>
+        <circle id="dotLB" r="4.4" fill="#ef6461" stroke="#fff" stroke-width="1.4" opacity="0"/>
+
+        <!-- ===== 電気の矢印（心臓全体のベクトル）: ライブ用 ===== -->
+        <g id="vecGroup" opacity="0">
+          <line id="vecLine" x1="0" y1="0" x2="52" y2="0" stroke="#ef6461" stroke-width="4.5" stroke-linecap="round"/>
+          <polygon id="vecHead" points="52,-8 70,0 52,8" fill="#ef6461"/>
+          <circle r="4.5" fill="#16324f"/>
+        </g>
+        <!-- ===== 電気の矢印: フェーズ用 ===== -->
+        <g id="phVec" opacity="0">
+          <line id="phVecLine" x1="0" y1="0" x2="52" y2="0" stroke="#ef6461" stroke-width="4.5" stroke-linecap="round"/>
+          <polygon id="phVecHead" points="52,-8 70,0 52,8" fill="#ef6461"/>
+          <circle r="4.5" fill="#16324f"/>
+        </g>
+        <g id="vecInset">
+          <circle cx="322" cy="40" r="23" fill="#ffffff" opacity="0.88" stroke="#16324f" stroke-width="1.2"/>
+          <g id="vecGroupH" opacity="0">
+            <line id="vecLineH" x1="0" y1="0" x2="10" y2="0" stroke="#ef6461" stroke-width="2.6" stroke-linecap="round"/>
+            <polygon id="vecHeadH" points="10,-4.4 17,0 10,4.4" fill="#ef6461"/>
+            <circle r="2.4" fill="#16324f"/>
+          </g>
+          <g id="phVecH" opacity="0">
+            <line id="phVecLineH" x1="0" y1="0" x2="10" y2="0" stroke="#ef6461" stroke-width="2.6" stroke-linecap="round"/>
+            <polygon id="phVecHeadH" points="10,-4.4 17,0 10,4.4" fill="#ef6461"/>
+            <circle r="2.4" fill="#16324f"/>
+          </g>
+          <text x="322" y="72" font-size="8.5" fill="#5b6b78" text-anchor="middle">上から見る</text>
+        </g>
+      </svg>
+    </div>
+    <div id="caption" class="liveOnly">再生中です。電気の流れを見てください。</div>
+    <div class="chips liveOnly">
+      <span class="chip">PR間隔 <b id="chipPR">—</b></span>
+      <span class="chip">PP間隔 <b id="chipPP">—</b></span>
+      <span class="chip">RR間隔 <b id="chipRR">—</b></span>
+      <span class="chip" id="chipState">状態 <b>—</b></span>
+    </div>
+    <div class="legendRow liveOnly">
+      <span class="chip"><b style="background:#f0a13c"></b>洞結節の発火</span>
+      <span class="chip"><b style="background:#ef6461"></b>興奮した心筋・電気の矢印（心室）</span>
+      <span class="chip"><b style="background:#f28ba8"></b>電気の矢印（心房）</span>
+      <span class="chip"><b style="background:#16324f"></b>刺激伝導系</span>
+    </div>
+    <div class="controls liveOnly">
+      <button class="ctl" id="btnPlay" type="button">一時停止</button>
+      <span class="ctlLab">速さ</span>
+      <div class="spdGroup" id="spdGroup">
+        <button type="button" data-spd="0.5">0.5倍</button>
+        <button type="button" data-spd="1" class="on">1倍</button>
+        <button type="button" data-spd="2">2倍</button>
+      </div>
+      <button class="ctl on" id="tglSys" type="button">伝導系を表示</button>
+      <button class="ctl on" id="tglVec" type="button">矢印を表示</button>
+    </div>
+    <div id="phaseUI" style="display:none">
+      <div class="phNav">
+        <button class="ctl" id="phPrev" type="button">← 前へ</button>
+        <span id="phLabel">フェーズ</span>
+        <button class="ctl" id="phNext" type="button">次へ →</button>
+      </div>
+      <div id="phText"></div>
+      <div class="phDots" id="phDots"></div>
+    </div>
+    <p class="note liveOnly">右上の丸は、心臓を上から見たときの矢印です。胸に付ける誘導（V1〜V6）は前後の向きを見るので、この丸の矢印と合わせて考えます。矢印が誘導の眺める向きと同じ方を向くほど、その誘導の波形は大きく上向きになります。</p>
+    <p class="note">用語の言い換え： 洞結節＝電気の出発点 ／ 房室結節＝心房と心室の間の中継所 ／ ヒス束と脚＝心室への高速道路 ／ プルキンエ線維＝心室のすみずみへ配る細い道</p>
+  </section>
+
+  <section class="card">
+    <h2>3. 全12誘導の波形<span class="sub">断面のアニメーションと同期して描かれます</span></h2>
+    <div id="stripHead">
+      <span id="focusName">II 誘導（拡大）</span>
+      <span id="focusNote">誘導名の横の矢印は、その誘導が眺める向きです。<br>太い目盛り1つが0.2秒。気になる誘導を押すと拡大できます。</span>
+    </div>
+    <canvas id="strip"></canvas>
+    <div class="leadGrid" id="leadGrid"></div>
+    <p class="note" id="leadNote">各誘導は、心臓を決まった方向から眺めています。電気の矢印がその誘導の眺める向きに近いほど、波形は大きく上に振れます。12誘導すべてが、断面の矢印と同じ電気の向きと強さから計算されています。落ちた拍では心室の矢印が出ないことも、波形と見比べてください。</p>
+  </section>
+
+  <section class="card">
+    <h2>4. なぜそうなるか<span class="sub" id="whyTitle">正常</span></h2>
+    <div id="whyBody"></div>
+  </section>
+
+  <section class="card method">
+    <h2>波形と図について（正直なところ）</h2>
+    <p>このアプリの12誘導は、実物の心電図記録を貼り付けたものではありません。心臓全体の電気の向きと強さ（電気ベクトル）を、心房と心室で別々に時間変化させ、全12誘導の眺める向きへ投影して描く「仕組みのモデル波形」です。断面の矢印と波形が同じベクトルから生まれるので、矢印の向きが変われば波形がどう変わるかを、そのまま目で追えます。</p>
+    <p>間隔と形態の設計値は、心電図データベース PTB-XL の実記録で照合しました。1度房室ブロックの記録ではPR間隔は約300ミリ秒の水準、心房と心室が解離した3度房室ブロックの記録では心室の補充調律は毎分40回（RR間隔 約1500ミリ秒）でした。本アプリの初期値もこれに合わせています。</p>
+    <p>2度房室ブロックは、PTB-XLのラベルではモビッツI型とII型が区別されておらず、洞房ブロックには分かるような明示ラベルがありません。そのためモビッツI型・II型と洞房ブロックは、伝導の仕組みと教科書的な間隔の関係（ウェンケバッハ周期の休止はPP間隔の2倍未満、モビッツII型と洞房ブロック タイプIIの休止はほぼ2倍）に合わせて描画で表現しています。洞房ブロックにはウェンケバッハ型もありますが、本アプリはタイプII型で表現しています。</p>
+    <p>断面図は、刺激伝導系の位置関係を分かりやすくするために新規に描いた模式図です。特定の書籍や動画の図を写したものではありません。心房の興奮は右房から左房へ少し遅れて広がり、心室の興奮は「中隔（左から右へ）→心尖→自由壁→最後に心基底部」の順に進みます。断面のアニメーションもこの順序に合わせて作っています。実際の心臓では房室結節の伝導の遅れにはカルシウムチャネルを介した緩やかな伝導が関わり、回復には時間が必要です。その性質がウェンケバッハ現象の土台になっています。</p>
+    <p class="cred">波形設計の照合に使用: PTB-XL (Wagner et al., PhysioNet, DOI: 10.13026/kfzx-aw45), CC BY 4.0（実波形そのものは収録していません）。図・文章・アニメーション: なみよみ（完全自作）。本アプリは学習用の教材であり、実際の診断は実物の心電図と臨床所見で行ってください。</p>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ============ 誘導の定義: 3次元軸 (x=左, y=下, z=前) ============ */
+function frAxis(deg){ const r = deg*Math.PI/180; return [Math.cos(r), Math.sin(r), 0]; }
+function pcAxis(alphaDeg){ const r = alphaDeg*Math.PI/180; const v = [Math.sin(r), 0.18, Math.cos(r)];
+  const n = Math.hypot(v[0], v[1], v[2]); return [v[0]/n, v[1]/n, v[2]/n]; }
+const LEADS = [
+  {id:"I",   axis: frAxis(0),    glyph: 0},
+  {id:"II",  axis: frAxis(60),   glyph: 60},
+  {id:"III", axis: frAxis(120),  glyph: 120},
+  {id:"aVR", axis: frAxis(-150), glyph: -150},
+  {id:"aVL", axis: frAxis(-30),  glyph: -30},
+  {id:"aVF", axis: frAxis(90),   glyph: 90},
+  {id:"V1", axis: pcAxis(-55), glyphH: -55},
+  {id:"V2", axis: pcAxis(-25), glyphH: -25},
+  {id:"V3", axis: pcAxis(5),   glyphH: 5},
+  {id:"V4", axis: pcAxis(35),  glyphH: 35},
+  {id:"V5", axis: pcAxis(60),  glyphH: 60},
+  {id:"V6", axis: pcAxis(80),  glyphH: 80}
+];
+const LEAD_IDX = {}; LEADS.forEach((L, i)=> LEAD_IDX[L.id] = i);
+
+/* ============ 電気ベクトルの素材 ============ */
+function n3(v){ const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/n, v[1]/n, v[2]/n]; }
+const P_DIR = n3([0.42, 0.86, 0.20]);
+const MAIN_DIR = n3([0.72, 0.60, -0.34]);
+const SEPT_DIR = n3([-0.62, 0.18, 0.76]);
+const TERM_DIR = n3([-0.40, -0.62, -0.42]);
+/* 細いQRSのベクトルループ (時刻ms, ベクトル) */
+const QRS_KEYS = [
+  [0,   [0, 0, 0]],
+  [14,  SEPT_DIR.map(v=> v*0.34)],
+  [30,  [0.10, 0.30, 0.30]],
+  [46,  MAIN_DIR.map(v=> v*1.02)],
+  [64,  [0.55, 0.42, -0.30]],
+  [80,  TERM_DIR.map(v=> v*0.30)],
+  [96,  [0, 0, 0]]
+];
+/* 心室性補充の幅広いQRS (右室側の焦点から左室へゆっくり広がる) */
+const QRSW_KEYS = [
+  [0,   [0, 0, 0]],
+  [50,  [-0.10, 0.18, 0.30]],
+  [95,  [0.48, -0.02, -0.50]],
+  [140, [0.82, -0.22, -0.38]],
+  [180, [0, 0, 0]]
+];
+const TW_DIR = n3([-0.80, 0.15, 0.42]); /* 心室性ではT波は逆向き(不一致) */
+function keyVec(keys, t){
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++){
+    if (t <= keys[i][0]){
+      const t0 = keys[i-1][0], t1 = keys[i][0];
+      let u = (t - t0) / (t1 - t0); u = u*u*(3 - 2*u);
+      const a = keys[i-1][1], b = keys[i][1];
+      return [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u, a[2]+(b[2]-a[2])*u];
+    }
+  }
+  return keys[keys.length-1][1];
+}
+function bump(u, pw){ if (u <= 0 || u >= 1) return 0; return Math.pow(Math.sin(Math.PI*u), pw); }
+
+/* 電気源リストから、心房成分と心室成分を分けて返す */
+function vecPartsAt(t, sources){
+  let ax=0, ay=0, az=0, vx=0, vy=0, vz=0;
+  for (const s of sources){
+    const lt = t - s.t0; if (lt < 0) continue;
+    let v = null;
+    if (s.kind === "P"){ if (lt < 115){ const m = 0.14 * bump(lt/115, 1.15); v = [P_DIR[0]*m, P_DIR[1]*m, P_DIR[2]*m]; } }
+    else if (s.kind === "QRS"){ if (lt < 96) v = keyVec(QRS_KEYS, lt); }
+    else if (s.kind === "QRSW"){ if (lt < 180) v = keyVec(QRSW_KEYS, lt); }
+    else if (s.kind === "T"){ if (lt < 200){ const m = 0.30 * bump(lt/200, 1.3); v = [MAIN_DIR[0]*m, MAIN_DIR[1]*m, MAIN_DIR[2]*m]; } }
+    else if (s.kind === "TW"){ if (lt < 220){ const m = 0.36 * bump(lt/220, 1.3); v = [TW_DIR[0]*m, TW_DIR[1]*m, TW_DIR[2]*m]; } }
+    if (!v) continue;
+    if (s.kind === "P"){ ax += v[0]; ay += v[1]; az += v[2]; }
+    else { vx += v[0]; vy += v[1]; vz += v[2]; }
+  }
+  return {a: [ax, ay, az], v: [vx, vy, vz]};
+}
+
+/* ============ パターンの定義 ============ */
+const PATTERNS = {
+  normal: { nm: "正常", gl: "遅れず全部伝わる",
+    why: "<p><span class='pt'>仕組み</span>洞結節（電気の出発点）の電気は心房を広がり（P波）、房室結節（中継所）で約0.16秒だけ待ってから、ヒス束と脚（高速道路）を一気に下り、心室全体をほぼ同時に興奮させます（細いQRS波）。心室の興奮は、中隔（真ん中の壁）を左から右へ → 心尖（先端） → 自由壁 → 最後に心基底部（付け根）の順に進みます。</p><p><span class='pt'>矢印</span>P波のときは矢印は下向き寄りの小さな動き、QRS波のときは左下へ大きく振れます。矢印の動きと12誘導の振れは連動しています。「フェーズで見る」では、この1拍を場面ごとに止めて見られます。</p>" },
+  avb1: { nm: "1度房室ブロック", gl: "遅れるが全部伝わる（PR延長）",
+    why: "<p><span class='pt'>仕組み</span>房室結節（中継所）での伝導が通常より遅く、PR間隔が0.20秒を超えます。ただし<b>すべての拍が心室へ伝わる</b>のが1度の定義です。本アプリではPR間隔を約0.32秒に設定しました（PTB-XLの実記録でも約0.30秒の水準でした）。</p><p><span class='pt'>矢印</span>電気の玉は房室結節の中で長く留まります。P波とQRS波の間隔（波形の平らな部分）は開きますが、波形の形そのものは正常と変わりません。</p>" },
+  mobitz1: { nm: "2度房室ブロック モビッツI型", gl: "ウェンケバッハ: 延びて、落ちる",
+    why: "<p><span class='pt'>仕組み</span>房室結節（中継所）は、興奮を伝えるたびに疲れ、回復に時間を要します。休む間もなく次の刺激が来ると伝導は少しずつ悪くなり（だんだん伝わりにくくなる性質を減衰伝導といいます）、PR間隔が<b>徐々に延びて、ついに1拍伝わらなくなります</b>。落ちた拍の間に結節が回復するので、次の周期は短いPRから再開します。</p><p><span class='pt'>見どころ</span>休止の長さはPP間隔の2倍より短くなります。ブロックの現場は房室結節であることが多く、QRS波の形は保たれるのが典型です。モビッツII型では、玉はだんだん遅くならず、突然止まります。</p>" },
+  mobitz2: { nm: "2度房室ブロック モビッツII型", gl: "保たれて、突然落ちる",
+    why: "<p><span class='pt'>仕組み</span>ブロックの現場は房室結節より先、<b>ヒス束から脚</b>（高速道路の入口から先）にかけてです。この部分の伝導は「伝わるか、伝わらないか」の二択で、遅れが積み上がることはありません。そのためPR間隔は一定のまま、<b>前触れなく1拍が落ちます</b>。</p><p><span class='pt'>見どころ</span>本アプリでは電気の玉が房室結節を通常の速さで通過し、ヒス束のところで突然消えます。休止はほぼPP間隔の2倍です。ヒス束より先のブロックは完全房室ブロックへ進みやすく、臨床ではペースメーカの適応が検討されることが多いタイプです。</p>" },
+  chb: { nm: "3度房室ブロック（完全房室ブロック）", gl: "心房と心室が完全に独立",
+    why: "<p><span class='pt'>仕組み</span>房室結節（中継所）での伝導が完全に途絶え、心房の電気は1つも心室へ届きません。心房は洞結節のペース（本アプリでは75回/分）で動き続け、心室は自前の<b>補充調律</b>（代わりに打つ、遅いリズム。本アプリでは40回/分または35回/分）で命をつなぎます。心房と心室が無関係に動く状態を房室解離といいます。</p><p><span class='pt'>見どころ</span>P波がQRS波と無関係に、等間隔で並んでいく様子を波形で追ってください。補充の出どころが房室結節の近くなれば高速道路を通るのでQRSは細く、心室そのものから出れば伝導系を通らない分だけ広がり方がゆっくりで、QRSは幅広くなります。上の切り替えで両方を比べられます。</p>" },
+  sablock: { nm: "洞房ブロック（2度・タイプII）", gl: "発火しても心房へ出られない",
+    why: "<p><span class='pt'>仕組み</span>洞結節（電気の出発点）そのものは規則正しく発火を続けています。ところが発火が洞結節の出口でブロックされると、<b>P波ごと1拍が抜けます</b>。心電図に洞結節の発火自体は写らないので、記録の上では「突然P波が消えた」ように見えます。本アプリでは発火の瞬間を断面図にだけ表示し、心電図に発火が写らないことを図で確かめられるようにしています。</p><p><span class='pt'>見どころ</span>休止の長さは基本のPP間隔のほぼ2倍になります（タイプII）。洞結節の発火マークは出ているのに、心房の興奮もP波も出ない拍があります。なお洞房ブロックにはウェンケバッハ型（出口伝導が徐々に遅れて落ちる型）もあります。</p>" }
+};
+
+/* ============ エンジン ============ */
+const $ = id => document.getElementById(id);
+const DT = 4;                 /* サンプリング刻み ms */
+const RING = 8192;            /* リングバッファ長 (約32秒分) */
+const leadBuf = LEADS.map(()=> new Float32Array(RING));
+let sampleN = 0, bufStart = 0;
+
+const state = {
+  pat: "normal", escKind: "junctional", playing: true, speed: 1,
+  simNow: 0, sources: [], journeys: [], events: [],
+  nextFireAt: 700, nextAtrialAt: 450, nextEscAt: 1250,
+  fireCount: 0, wenkStep: 0,
+  lastAtr: [], lastVent: [], lastPR: null,
+  counts: {fire: 0, conducted: 0, blocked: 0, escapes: 0},
+  lastEventKind: "", lastEventAt: -1e18, lastOutcome: "",
+  caption: null, captionText: "",
+  ovA: null, ovV: null,
+  sparkT: -1e18, ringT: -1e18, escRingT: -1e18, xAVNT: -1e18, xHisT: -1e18,
+  focusLead: "II", showSys: true, showVec: true,
+  phaseMode: false, phase: null, phaseIdx: 0
+};
+const DEFAULT_CAP = {
+  normal: "洞結節から心室まで、規則正しく伝わっています。心房は右→左、心室は中隔→心尖→壁の順に興奮します。",
+  avb1: "房室結節（中継所）で長く待たされる分、P波とQRS波の間（平らな部分）が開きます。",
+  mobitz1: "PR間隔の伸び方に注目してください。だんだん延びて、やがて落ちます。",
+  mobitz2: "PR間隔は一定です。落ちる拍に前触れはありません。",
+  chb: "心房と心室は別々のペースで動いています。",
+  sablock: "洞結節の発火マークは心電図には写りません。断面図だけの特別表示です。"
+};
+function setCaption(text, dur){ state.caption = {text: text, until: state.simNow + dur}; }
+function markEvent(t, kind){ state.events.push({t: t, kind: kind}); }
+function setOutcome(txt, pr){
+  state.lastOutcome = txt;
+  $("chipState").innerHTML = "状態 <b>" + txt + "</b>";
+  $("chipPR").textContent = (pr === null || pr === undefined) ? "—" : Math.round(pr) + " ms";
+  $("chipPR").parentElement.classList.toggle("hot", txt.indexOf("落ち") >= 0 || txt.indexOf("抜け") >= 0);
+}
+function pushAtr(t){
+  state.lastAtr.push(t); if (state.lastAtr.length > 3) state.lastAtr.shift();
+  if (state.lastAtr.length >= 2){
+    const d = state.lastAtr[state.lastAtr.length-1] - state.lastAtr[state.lastAtr.length-2];
+    $("chipPP").textContent = Math.round(d) + " ms";
+  }
+}
+function pushVent(t){
+  state.lastVent.push(t); if (state.lastVent.length > 3) state.lastVent.shift();
+  if (state.lastVent.length >= 2){
+    const d = state.lastVent[state.lastVent.length-1] - state.lastVent[state.lastVent.length-2];
+    $("chipRR").textContent = Math.round(d) + " ms";
+  }
+}
+
+/* ===== 興奮の開始 ===== */
+function startAtrial(t0){
+  state.sources.push({kind: "P", t0: t0});
+  state.ovA = {t0: t0};
+  pushAtr(t0);
+}
+function startVent(t0, kind){
+  if (kind === "narrow"){
+    state.sources.push({kind: "QRS", t0: t0});
+    state.sources.push({kind: "T", t0: t0 + 295});
+    state.ovV = {t0: t0, mode: "fast"};
+  } else {
+    state.sources.push({kind: "QRSW", t0: t0});
+    state.sources.push({kind: "TW", t0: t0 + 330});
+    state.ovV = {t0: t0, mode: "slow", cx: 126, cy: 252};
+    state.escRingT = t0;
+  }
+  pushVent(t0);
+}
+
+/* ===== 電気の玉の動き ===== */
+const pathSA_AV = $("pathSA_AV"), pathRB = $("pathHis_RB"), pathLB = $("pathHis_LB");
+const AVN_POS = [174, 163], HIS_POS = [183, 190];
+function journeyConduct(ft, pr){
+  const vOn = ft + 10 + pr;
+  state.journeys.push({phases: [
+    {type: "path", el: pathSA_AV, t0: ft + 2, t1: ft + 70},
+    {type: "stay", x: AVN_POS[0], y: AVN_POS[1], t0: ft + 70, t1: vOn - 22},
+    {type: "split", t0: vOn - 22, t1: vOn + 4}
+  ]});
+}
+function journeyDieAVN(ft, withX){
+  state.journeys.push({phases: [
+    {type: "path", el: pathSA_AV, t0: ft + 2, t1: ft + 70},
+    {type: "stay", x: AVN_POS[0], y: AVN_POS[1], t0: ft + 70, t1: ft + 390, die: true}
+  ]});
+  if (withX) state.xAVNT = ft + 120;
+}
+function journeyDieHis(ft){
+  /* 房室結節の通過タイミングは通常拍 (PR180) と完全にそろえ、ヒス束で止める */
+  state.journeys.push({phases: [
+    {type: "path", el: pathSA_AV, t0: ft + 2, t1: ft + 70},
+    {type: "stay", x: AVN_POS[0], y: AVN_POS[1], t0: ft + 70, t1: ft + 168},
+    {type: "glide", x0: AVN_POS[0], y0: AVN_POS[1], x1: HIS_POS[0], y1: HIS_POS[1], t0: ft + 168, t1: ft + 190},
+    {type: "stay", x: HIS_POS[0], y: HIS_POS[1], t0: ft + 190, t1: ft + 430, die: true}
+  ]});
+  state.xHisT = ft + 205;
+}
+function journeyBranches(t0){
+  state.journeys.push({phases: [{type: "split", t0: t0 - 22, t1: t0 + 4}]});
+}
+
+/* ===== 拍の処理 ===== */
+function conductBeat(ft, pr, capText, capDur){
+  const pOn = ft + 10;
+  startAtrial(pOn);
+  state.counts.conducted++;
+  journeyConduct(ft, pr);
+  startVent(pOn + pr, "narrow");
+  state.lastPR = pr;
+  markEvent(ft, "fire"); markEvent(pOn, "p");
+  setOutcome("伝わっています", pr);
+  if (capText) setCaption(capText, capDur || 800);
+  state.lastEventKind = "conduct"; state.lastEventAt = ft;
+}
+function blockedBeat(ft, site){
+  const pOn = ft + 10;
+  startAtrial(pOn);
+  state.counts.blocked++;
+  if (site === "avn"){ journeyDieAVN(ft, true); setCaption("ついに伝わりませんでした。この拍は房室結節（中継所）で止まります。落ちた拍の間に結節は回復します。", 1700); setOutcome("1拍落ちました（房室結節）", null); }
+  else { journeyDieHis(ft); setCaption("房室結節は通れたのに、ヒス束のところで電気が突然止まりました。前触れのないブロックです。", 1700); setOutcome("1拍落ちました（ヒス束）", null); }
+  markEvent(ft, "fire"); markEvent(pOn, "blocked");
+  state.lastEventKind = "blocked"; state.lastEventAt = ft;
+}
+function onSinusFire(ft){
+  state.counts.fire++;
+  state.sparkT = ft;
+  const pat = state.pat;
+  if (pat === "sablock"){
+    const n = state.fireCount; state.fireCount++;
+    state.nextFireAt = ft + 800;
+    if (n % 3 === 2){
+      state.counts.blocked++;
+      state.ringT = ft;
+      setCaption("洞結節は発火しています。でも電気が心房へ出られませんでした。心電図に発火自体は写らないので、P波ごと1拍抜けて見えます。", 1900);
+      setOutcome("P波ごと1拍抜けました", null);
+      markEvent(ft, "sa-blocked");
+      state.lastEventKind = "sa-blocked"; state.lastEventAt = ft;
+      return;
+    }
+    conductBeat(ft, 170, "洞結節の発火が心房へ伝わりました。", 520);
+    return;
+  }
+  state.fireCount++;
+  state.nextFireAt = ft + 840;
+  if (pat === "normal") conductBeat(ft, 160, null);
+  else if (pat === "avb1") conductBeat(ft, 320, "房室結節（中継所）の中を、ゆっくり伝わっています（PR間隔 約0.32秒）。", 950);
+  else if (pat === "mobitz1"){
+    const s = state.wenkStep; state.wenkStep = (s + 1) % 4;
+    if (s === 3) blockedBeat(ft, "avn");
+    else {
+      const prs = [220, 320, 460];
+      const caps = ["PR間隔 約0.22秒。まだ伝わります。",
+                    "PR間隔が延びてきました（約0.32秒）。",
+                    "さらに延びました（約0.46秒）。房室結節が疲れてきています。"];
+      conductBeat(ft, prs[s], caps[s], 900);
+    }
+  }
+  else if (pat === "mobitz2"){
+    if ((state.fireCount - 1) % 3 === 2) blockedBeat(ft, "his");
+    else conductBeat(ft, 180, "PR間隔は一定（約0.18秒）のまま伝わっています。", 640);
+  }
+}
+function chbAtrial(at){
+  state.counts.fire++;
+  state.sparkT = at;
+  startAtrial(at);
+  journeyDieAVN(at, false);
+  markEvent(at, "fire"); markEvent(at, "p");
+  if (state.counts.fire % 3 === 1) setCaption("心房は自分のペースで興奮し続けています。電気は房室結節（中継所）で毎回止まります。", 1500);
+  setOutcome("心房と心室が独立しています", null);
+  state.nextAtrialAt = at + 800;
+  state.lastEventKind = "atrial"; state.lastEventAt = at;
+}
+function chbEscape(et){
+  state.counts.escapes++;
+  if (state.escKind === "junctional"){
+    journeyBranches(et);
+    startVent(et, "narrow");
+    setCaption("房室結節の近くから補充収縮が出ました。伝導系（高速道路）を通るのでQRSは細い形です。", 1500);
+    state.nextEscAt = et + 1500;
+  } else {
+    startVent(et, "wide");
+    setCaption("心室が自力で補充収縮を出しました。伝導系を通らないので、興奮の広がりはゆっくりで、QRSは幅広くなります。", 1900);
+    state.nextEscAt = et + 1714;
+  }
+  markEvent(et, "escape");
+  state.lastEventKind = "escape"; state.lastEventAt = et;
+}
+function processEvents(){
+  const t = state.simNow;
+  if (state.pat === "chb"){
+    while (state.nextAtrialAt <= t) chbAtrial(state.nextAtrialAt);
+    while (state.nextEscAt <= t) chbEscape(state.nextEscAt);
+  } else {
+    while (state.nextFireAt <= t) onSinusFire(state.nextFireAt);
+  }
+  state.sources = state.sources.filter(s => t - s.t0 < 950);
+  state.journeys = state.journeys.filter(j => t < j.phases[j.phases.length-1].t1 + 60);
+  state.events = state.events.filter(e => t - e.t < 13000);
+}
+
+/* ===== サンプリング ===== */
+function sampleAll(){
+  const p = vecPartsAt(state.simNow, state.sources);
+  const tx = p.a[0] + p.v[0], ty = p.a[1] + p.v[1], tz = p.a[2] + p.v[2];
+  for (let i = 0; i < LEADS.length; i++){
+    const a = LEADS[i].axis;
+    leadBuf[i][sampleN % RING] = tx*a[0] + ty*a[1] + tz*a[2];
+  }
+  sampleN++;
+}
+function sampleAt(li, t){
+  const f = t / DT;
+  const i0 = Math.floor(f);
+  if (i0 < bufStart || i0 >= sampleN - 1) return null;
+  const b0 = leadBuf[li][i0 % RING], b1 = leadBuf[li][(i0 + 1) % RING];
+  return b0 + (b1 - b0) * (f - i0);
+}
+
+/* ===== 描画: 波面・玉・矢印 ===== */
+function easeOut(u){ return 1 - Math.pow(1 - u, 2.2); }
+function renderFx(){
+  const t = state.simNow;
+  /* 心房の波面: 右房が先、左房は約38ms遅れて広がる */
+  const cRA = $("clipRAC"), cLA = $("clipLAC"), eRA = $("excRA"), eLA = $("excLA");
+  if (state.ovA){
+    const u = t - state.ovA.t0;
+    if (u < 0){ cRA.setAttribute("r", 0); cLA.setAttribute("r", 0); eRA.setAttribute("opacity", 0); eLA.setAttribute("opacity", 0); }
+    else if (u > 480){ state.ovA = null; cRA.setAttribute("r", 0); cLA.setAttribute("r", 0); eRA.setAttribute("opacity", 0); eLA.setAttribute("opacity", 0); }
+    else {
+      cRA.setAttribute("r", (128 * easeOut(Math.min(u/95, 1))).toFixed(1));
+      cLA.setAttribute("r", (118 * easeOut(Math.min(Math.max(u - 38, 0)/92, 1))).toFixed(1));
+      const op = u < 250 ? 0.8 : (0.8 * (1 - (u - 250)/230)).toFixed(2);
+      eRA.setAttribute("opacity", op); eLA.setAttribute("opacity", op);
+    }
+  }
+  /* 心室の波面: 中隔(左→右) → 心尖 → 自由壁・心基部 の順 */
+  const cZS = $("clipZSC"), cZA = $("clipZAC"), cZW = $("clipZWC");
+  const zS = $("zSept"), zA = $("zApex"), zW = $("zWall");
+  if (state.ovV){
+    const o = state.ovV, u = t - o.t0;
+    if (o.mode === "fast"){
+      const hold = 300, fade = 560;
+      if (u < 0 || u > fade){
+        if (u > fade) state.ovV = null;
+        cZS.setAttribute("r", 0); cZA.setAttribute("r", 0); cZW.setAttribute("r", 0);
+        zS.setAttribute("opacity", 0); zA.setAttribute("opacity", 0); zW.setAttribute("opacity", 0);
+      } else {
+        cZS.setAttribute("r", (54 * easeOut(Math.min(u/26, 1))).toFixed(1));
+        cZA.setAttribute("r", (132 * easeOut(Math.min(Math.max(u - 12, 0)/58, 1))).toFixed(1));
+        cZW.setAttribute("cx", 182); cZW.setAttribute("cy", 240);
+        cZW.setAttribute("r", (30 + 172 * easeOut(Math.min(Math.max(u - 30, 0)/80, 1))).toFixed(1));
+        const op = u < hold ? 0.8 : (0.8 * (1 - (u - hold)/(fade - hold))).toFixed(2);
+        zS.setAttribute("opacity", op); zA.setAttribute("opacity", op); zW.setAttribute("opacity", op);
+      }
+    } else {
+      const hold = 380, fade = 680;
+      if (u < 0 || u > fade){
+        if (u > fade) state.ovV = null;
+        cZW.setAttribute("r", 0); zW.setAttribute("opacity", 0);
+      } else {
+        cZS.setAttribute("r", 0); cZA.setAttribute("r", 0); zS.setAttribute("opacity", 0); zA.setAttribute("opacity", 0);
+        cZW.setAttribute("cx", o.cx); cZW.setAttribute("cy", o.cy);
+        cZW.setAttribute("r", (218 * easeOut(Math.min(u/205, 1))).toFixed(1));
+        const op = u < hold ? 0.8 : (0.8 * (1 - (u - hold)/(fade - hold))).toFixed(2);
+        zW.setAttribute("opacity", op);
+      }
+    }
+  }
+  /* 発火スパーク */
+  const sp = $("spark"), su = (t - state.sparkT) / 280;
+  if (su >= 0 && su < 1){
+    const sc = 0.6 + 0.7 * su;
+    sp.setAttribute("transform", "translate(141 64) scale(" + sc.toFixed(2) + ")");
+    sp.setAttribute("opacity", su < 0.15 ? (su/0.15).toFixed(2) : (1 - (su - 0.15)/0.85).toFixed(2));
+  } else sp.setAttribute("opacity", 0);
+  /* 洞房ブロックの出口リング */
+  const sr = $("saRing"), ru = (t - state.ringT) / 750;
+  if (ru >= 0 && ru < 1){
+    sr.setAttribute("r", (13 + 7 * ru).toFixed(1));
+    sr.setAttribute("opacity", (0.95 * (1 - ru)).toFixed(2));
+  } else sr.setAttribute("opacity", 0);
+  /* 心室性補充の発生リング */
+  const er = $("escRing"), eu = (t - state.escRingT) / 650;
+  if (eu >= 0 && eu < 1){
+    er.setAttribute("r", (8 + 9 * eu).toFixed(1));
+    er.setAttribute("opacity", (0.95 * (1 - eu)).toFixed(2));
+  } else er.setAttribute("opacity", 0);
+  /* バツ印 */
+  for (const pair of [["xAVN", state.xAVNT], ["xHis", state.xHisT]]){
+    const el = $(pair[0]), u = t - pair[1];
+    el.setAttribute("opacity", (u >= 0 && u < 700) ? (u < 550 ? 1 : 1 - (u - 550)/150).toFixed(2) : 0);
+  }
+  /* 玉 */
+  const dm = $("dotMain"), dl = $("dotLB");
+  let mainPos = null, lbPos = null, mainOp = 0;
+  for (const j of state.journeys){
+    for (const ph of j.phases){
+      if (t < ph.t0 || t > ph.t1) continue;
+      const u = (t - ph.t0) / Math.max(ph.t1 - ph.t0, 1);
+      if (ph.type === "path"){
+        const L = ph.el.getTotalLength(), pt = ph.el.getPointAtLength(L * u);
+        mainPos = [pt.x, pt.y]; mainOp = 1;
+      } else if (ph.type === "stay"){
+        mainPos = [ph.x, ph.y]; mainOp = ph.die ? (u > 0.55 ? 1 - (u - 0.55)/0.45 : 1) : 1;
+      } else if (ph.type === "glide"){
+        mainPos = [ph.x0 + (ph.x1 - ph.x0)*u, ph.y0 + (ph.y1 - ph.y0)*u]; mainOp = 1;
+      } else if (ph.type === "split"){
+        const L1 = pathRB.getTotalLength(), p1 = pathRB.getPointAtLength(L1 * u);
+        const L2 = pathLB.getTotalLength(), p2 = pathLB.getPointAtLength(L2 * u);
+        mainPos = [p1.x, p1.y]; lbPos = [p2.x, p2.y]; mainOp = 1;
+      }
+    }
+  }
+  if (mainPos){ dm.setAttribute("cx", mainPos[0]); dm.setAttribute("cy", mainPos[1]); dm.setAttribute("opacity", mainOp.toFixed(2)); }
+  else dm.setAttribute("opacity", 0);
+  if (lbPos){ dl.setAttribute("cx", lbPos[0]); dl.setAttribute("cy", lbPos[1]); dl.setAttribute("opacity", 1); }
+  else dl.setAttribute("opacity", 0);
+  /* 矢印 */
+  const p = vecPartsAt(t, state.sources);
+  const mA = Math.hypot(p.a[0], p.a[1], p.a[2]), mV = Math.hypot(p.v[0], p.v[1], p.v[2]);
+  const vg = $("vecGroup"), vh = $("vecGroupH");
+  if (state.showVec){
+    vg.style.display = ""; vh.style.display = "";
+    let vec, org, col;
+    if (mV >= mA && mV > 0.015){ vec = p.v; org = [182, 238]; col = "#ef6461"; }
+    else if (mA > 0.015){ vec = p.a; org = [178, 126]; col = "#f28ba8"; }
+    else { vec = null; }
+    if (!vec){ vg.setAttribute("opacity", 0); vh.setAttribute("opacity", 0); }
+    else {
+    const mag = Math.hypot(vec[0], vec[1], vec[2]);
+    const len = Math.min(16 + mag * 105, 116);
+    const ang = Math.atan2(vec[1], vec[0]) * 180/Math.PI;
+    vg.setAttribute("transform", "translate(" + org[0] + " " + org[1] + ") rotate(" + ang.toFixed(1) + ")");
+    $("vecLine").setAttribute("x2", Math.max(len - 17, 4));
+    $("vecLine").setAttribute("stroke", col);
+    $("vecHead").setAttribute("points", (len-17) + ",-8 " + len + ",0 " + (len-17) + ",8");
+    $("vecHead").setAttribute("fill", col);
+    vg.setAttribute("opacity", mag > 0.015 ? 1 : 0.18);
+    const hm = Math.hypot(vec[0], vec[2]);
+    const hlen = Math.min(4 + hm * 42, 19);
+    const hang = Math.atan2(-vec[2], vec[0]) * 180/Math.PI;
+    vh.setAttribute("transform", "translate(322 40) rotate(" + hang.toFixed(1) + ")");
+    $("vecLineH").setAttribute("x2", Math.max(hlen - 6, 2));
+    $("vecLineH").setAttribute("stroke", col);
+    $("vecHeadH").setAttribute("points", (hlen-6) + ",-4.4 " + hlen + ",0 " + (hlen-6) + ",4.4");
+    $("vecHeadH").setAttribute("fill", col);
+    vh.setAttribute("opacity", mag > 0.015 ? 1 : 0.18);
+    }
+  } else { vg.style.display = "none"; vh.style.display = "none"; }
+  /* キャプション */
+  const cap = $("caption");
+  if (state.caption && t <= state.caption.until){ state.captionText = state.caption.text; }
+  else state.captionText = DEFAULT_CAP[state.pat];
+  if (cap.textContent !== state.captionText) cap.textContent = state.captionText;
+}
+
+/* ===== 描画: 心電図（ライブ） ===== */
+function fitCanvas(cv, cssH){
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || cv.parentElement.clientWidth || 340;
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(cssH * dpr);
+  return dpr;
+}
+const stripCv = $("strip");
+let leadCvs = [];
+function drawTrace(cv, li, winSec, gainFrac, lw, color, withGrid, withMarks){
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  if (!W) return;
+  ctx.clearRect(0, 0, W, H);
+  const now = state.simNow, tStart = now - winSec * 1000;
+  const pxPerMs = W / (winSec * 1000);
+  const baseY = H * 0.58, gain = H * gainFrac;
+  if (withGrid){
+    ctx.lineWidth = 1;
+    for (let tt = Math.ceil(tStart/200)*200; tt < now; tt += 200){
+      const x = (tt - tStart) * pxPerMs;
+      ctx.strokeStyle = "rgba(22,50,79,0.16)";
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let tt = Math.ceil(tStart/40)*40; tt < now; tt += 40){
+      const x = (tt - tStart) * pxPerMs;
+      ctx.strokeStyle = "rgba(22,50,79,0.05)";
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(22,50,79,0.25)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(0, baseY); ctx.lineTo(W, baseY); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.beginPath();
+  let started = false;
+  const stepPx = Math.max(1.5, W / 220);
+  for (let x = 0; x <= W; x += stepPx){
+    const tt = tStart + x / pxPerMs;
+    const val = sampleAt(li, tt);
+    if (val === null){ started = false; continue; }
+    const y = baseY - val * gain;
+    if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.stroke();
+  const vNow = sampleAt(li, now - 8);
+  if (vNow !== null){
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(W - 2.5, baseY - vNow * gain, lw * 1.5, 0, 7); ctx.fill();
+  }
+  if (withMarks){
+    for (const e of state.events){
+      if (e.t < tStart || e.t > now) continue;
+      const x = (e.t - tStart) * pxPerMs;
+      if (e.kind === "fire" || e.kind === "sa-blocked"){
+        ctx.fillStyle = "#f0a13c";
+        ctx.beginPath(); ctx.arc(x, 7, 3, 0, 7); ctx.fill();
+      }
+      if (e.kind === "p"){
+        ctx.fillStyle = "#f28ba8";
+        ctx.fillRect(x - 1, H - 9, 2, 6);
+      }
+      if (e.kind === "blocked" || e.kind === "sa-blocked"){
+        ctx.fillStyle = "#ef6461";
+        ctx.beginPath(); ctx.moveTo(x - 5, 12); ctx.lineTo(x + 5, 12); ctx.lineTo(x, 20); ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+}
+function drawECG(){
+  const dpr = window.devicePixelRatio || 1;
+  drawTrace(stripCv, LEAD_IDX[state.focusLead], 6, 0.34, Math.max(1.4, dpr*1.1), "#1f4e79", true, true);
+  for (let i = 0; i < LEADS.length; i++){
+    if (leadCvs[i]) drawTrace(leadCvs[i], i, 3.6, 0.36, Math.max(1, dpr*0.8), "#1f4e79", false, false);
+  }
+}
+
+/* ===== 矢印を描く（ライブ/フェーズ共通） ===== */
+function drawVecInto(p, g, line, head, gh, lineH, headH){
+  const mA = Math.hypot(p.a[0], p.a[1], p.a[2]), mV = Math.hypot(p.v[0], p.v[1], p.v[2]);
+  const vg = $(g), vh = $(gh);
+  let vec, org, col;
+  if (mV >= mA && mV > 0.015){ vec = p.v; org = [182, 238]; col = "#ef6461"; }
+  else if (mA > 0.015){ vec = p.a; org = [178, 126]; col = "#f28ba8"; }
+  else { vg.setAttribute("opacity", 0); vh.setAttribute("opacity", 0); return; }
+  const mag = Math.hypot(vec[0], vec[1], vec[2]);
+  const len = Math.min(16 + mag * 105, 116);
+  const ang = Math.atan2(vec[1], vec[0]) * 180/Math.PI;
+  vg.setAttribute("transform", "translate(" + org[0] + " " + org[1] + ") rotate(" + ang.toFixed(1) + ")");
+  $(line).setAttribute("x2", Math.max(len - 17, 4));
+  $(line).setAttribute("stroke", col);
+  $(head).setAttribute("points", (len-17) + ",-8 " + len + ",0 " + (len-17) + ",8");
+  $(head).setAttribute("fill", col);
+  vg.setAttribute("opacity", 1);
+  const hm = Math.hypot(vec[0], vec[2]);
+  const hlen = Math.min(4 + hm * 42, 19);
+  const hang = Math.atan2(-vec[2], vec[0]) * 180/Math.PI;
+  vh.setAttribute("transform", "translate(322 40) rotate(" + hang.toFixed(1) + ")");
+  $(lineH).setAttribute("x2", Math.max(hlen - 6, 2));
+  $(lineH).setAttribute("stroke", col);
+  $(headH).setAttribute("points", (hlen-6) + ",-4.4 " + hlen + ",0 " + (hlen-6) + ",4.4");
+  $(headH).setAttribute("fill", col);
+  vh.setAttribute("opacity", 1);
+}
+
+/* ===== フェーズ分解（1場面ずつ止めて見る） ===== */
+function srcP(t){ return {kind: "P", t0: t}; }
+function srcQRS(t){ return [{kind: "QRS", t0: t}, {kind: "T", t0: t + 295}]; }
+function srcQRSW(t){ return [{kind: "QRSW", t0: t}, {kind: "TW", t0: t + 330}]; }
+const DWELL_SCENE = {ra: 1, la: 1, atriaOp: 0.45, dot: [174, 163], dwell: true};
+function buildPhases(pat, escKind){
+  if (pat === "normal"){
+    return { win: [0, 1000],
+      sources: [srcP(210)].concat(srcQRS(370)),
+      phases: [
+        { title: "電気のはじまり（P波）", at: 265, band: [210, 325],
+          scene: {ra: 0.55, la: 0.3, vec: true},
+          text: "洞結節（電気の出発点）から電気が広がり、まず右の心房、少し遅れて左の心房が興奮します。この心房の興奮が、心電図の小さな山「<b>P波</b>」です。断面のピンクの矢印は、心房全体の電気の向きと強さです。" },
+        { title: "中継所で待つ（波形は平ら）", at: 345, band: [325, 370],
+          scene: {ra: 1, la: 1, atriaOp: 0.3, dot: [174, 163], dwell: true},
+          text: "電気は房室結節（心房と心室の間の中継所）で少しだけ待ちます。心房も心室も興奮していないこの間、心電図は<b>平ら</b>になります。この「待つ時間」がPR間隔です。" },
+        { title: "心室の興奮・はじめ（中隔から心尖へ）", at: 392, band: [370, 416],
+          scene: {sept: true, dot: [180, 205], vec: true},
+          text: "待ち終わると、電気はヒス束と脚（心室への高速道路）を一気に下ります。まず心室の真ん中の壁（中隔）が<b>左から右へ</b>、次に心臓の先端（心尖）が興奮します。" },
+        { title: "心室全体へ（自由壁から付け根へ）", at: 428, band: [416, 466],
+          scene: {sept: true, apex: true, wallR: 0.55, vec: true},
+          text: "興奮は心室の壁全体に広がり、最後に心臓の付け根（心基底部）が興奮します。電気の矢印が左下へ大きく向くので、II誘導では大きな山（<b>R波</b>）になります。" },
+        { title: "電気が消えていく（T波）", at: 740, band: [665, 865],
+          scene: {vec: true},
+          text: "興奮した心室が元に戻っていく過程が<b>T波</b>です。これで1拍が終わります。" }
+      ]};
+  }
+  if (pat === "avb1"){
+    return { win: [0, 1150],
+      sources: [srcP(210)].concat(srcQRS(530)),
+      phases: [
+        { title: "電気のはじまり（P波）", at: 265, band: [210, 325],
+          scene: {ra: 0.55, la: 0.3, vec: true},
+          text: "心房の興奮は正常とまったく同じです。まず右の心房、少し遅れて左の心房が興奮し、P波が出ます。" },
+        { title: "長い待ち（PR間隔が伸びる）", at: 430, band: [325, 530],
+          scene: {ra: 1, la: 1, atriaOp: 0.3, dot: [174, 163], dwell: true},
+          text: "1度房室ブロックでは、中継所（房室結節）での待ち時間が長くなります（PR間隔 0.20秒以上。ここでは約0.32秒）。波形が<b>平らな区間が長く伸びる</b>のが特徴です。でも、待った末に必ず伝わります。" },
+        { title: "心室の興奮は正常と同じ", at: 585, band: [530, 626],
+          scene: {sept: true, apex: true, wallR: 0.55, vec: true},
+          text: "心室の興奮の広がり方は正常と同じで、QRSの形は変わりません。<b>「全部伝わるけれど遅れる」</b>のが1度房室ブロックです。" }
+      ]};
+  }
+  if (pat === "mobitz1"){
+    return { win: [0, 3900],
+      sources: [srcP(210)].concat(srcQRS(430), [srcP(1050)], srcQRS(1370), [srcP(1890)], srcQRS(2350), [srcP(2730)], [srcP(3570)], srcQRS(3790)),
+      phases: [
+        { title: "1拍目：少し長めの待ち（PR 約0.22秒）", at: 378, band: [325, 430],
+          scene: Object.assign({}, DWELL_SCENE),
+          text: "ウェンケバッハ（モビッツI型）の周期の始まりです。中継所（房室結節）で待つ時間は、正常より少し長めです。波形の色帯は「待っている間（平らな部分）」です。" },
+        { title: "2拍目：もっと長く待つ（PR 約0.32秒）", at: 1268, band: [1165, 1370],
+          scene: Object.assign({}, DWELL_SCENE),
+          text: "中継所は、伝えるたびに疲れていきます。2拍目は待ち時間がさらに長くなりました。色帯（平らな部分）は1拍目より伸びています。" },
+        { title: "3拍目：もっとも長く待つ（PR 約0.46秒）", at: 2178, band: [2005, 2350],
+          scene: Object.assign({}, DWELL_SCENE),
+          text: "3拍目は限界まで待ちます。色帯はさらに長くなりました。次の拍では、ついに伝わらなくなります。" },
+        { title: "4拍目：待った末に伝わらない", at: 2950, band: [2730, 3100],
+          scene: {ra: 1, la: 1, atriaOp: 0.8, dot: [174, 163], dotOp: 0.35, x: "avn"},
+          text: "心房は興奮しました（P波は出ています）。でも電気は中継所で止まり、心室には届きません。<b>だからQRS波が出ない</b>のです。" },
+        { title: "落ちた後の休み：中継所が回復する", at: 3400, band: [3100, 3790],
+          scene: {dwell: true},
+          text: "落ちた拍の間に、中継所は休んで回復します。だから次の周期は、短いPR（0.22秒）から再開します。落ちた後の休みの長さが、PP間隔の2倍より短いのも目安です。" }
+      ]};
+  }
+  if (pat === "mobitz2"){
+    return { win: [0, 3200],
+      sources: [srcP(210)].concat(srcQRS(390), [srcP(1050)], srcQRS(1230), [srcP(1890)], [srcP(2730)], srcQRS(2890)),
+      phases: [
+        { title: "通る拍：中継所はふだん通りの速さ", at: 358, band: [325, 390],
+          scene: Object.assign({}, DWELL_SCENE),
+          text: "モビッツII型では、中継所（房室結節）はふだん通りの速さで電気を通します（PR間隔 約0.18秒）。拍ごとに待ち時間は変わりません。色帯（平らな部分）の長さは毎回同じです。" },
+        { title: "落ちる拍：ヒス束で突然止まる", at: 2100, band: [1890, 2720],
+          scene: {ra: 1, la: 1, atriaOp: 0.5, dot: [183, 190], x: "his"},
+          text: "ところがこの拍は、中継所を通れたのに、その先のヒス束（高速道路の入口）で電気が<b>突然</b>止まります。前の拍と待ち時間は同じで、前触れがありません。P波の後にQRS波が来ません。" },
+        { title: "見分け方：PRは一定、落ち方は突然", at: 2950, band: [2730, 3200],
+          scene: {sept: true, apex: true, wallR: 0.55, vec: true},
+          text: "落ちた次の拍は、またふだん通りに伝わります。<b>PR間隔がずっと一定で、突然落ちる</b>のがモビッツII型です。だんだん延びて落ちるモビッツI型と比べてください。ブロックの場所が中継所より先なので、完全房室ブロックに進みやすく、ペースメーカが検討されることが多いタイプです。" }
+      ]};
+  }
+  if (pat === "chb"){
+    if (escKind === "ventricular"){
+      return { win: [0, 2600],
+        sources: [srcP(160), srcP(960), srcP(1760)].concat(srcQRSW(500), srcQRSW(2214)),
+        phases: [
+          { title: "心房だけが動く", at: 215, band: [160, 275],
+            scene: {ra: 0.6, la: 0.35, vec: true},
+            text: "心房は洞結節のペース（75回/分）で規則正しく興奮します。でも電気は房室結節（中継所）で毎回止まり、心室には1つも届きません。" },
+          { title: "心室が自力で打つ（補充収縮・心室性）", at: 595, band: [500, 680],
+            scene: {slowWall: {cx: 126, cy: 252, r: 150}, escRingAt: [126, 252], vec: true},
+            text: "代わりの電気が心室そのものから出ると、高速道路を通らないので、興奮は心筋を伝って<b>ゆっくり</b>広がり、QRSは<b>幅広く</b>なります。ペースもさらにゆっくり（35回/分）です。" },
+          { title: "P波とQRS波が無関係に現れる", at: 1815, band: [1760, 2600],
+            scene: {ra: 0.6, la: 0.35, dot: [174, 163], dotOp: 0.4},
+            text: "波形を見ると、P波とQRS波が互いに無関係な間隔で現れます（房室解離）。心房のペースと心室のペースが別々であることが、3度房室ブロックの証拠です。" }
+        ]};
+    }
+    return { win: [0, 2600],
+      sources: [srcP(160), srcP(960), srcP(1760)].concat(srcQRS(700), srcQRS(2200)),
+      phases: [
+        { title: "心房だけが動く", at: 215, band: [160, 275],
+          scene: {ra: 0.6, la: 0.35, vec: true},
+          text: "心房は洞結節のペース（75回/分）で規則正しく興奮します。でも電気は房室結節（中継所）で毎回止まり、心室には1つも届きません。" },
+        { title: "心室が自力で打つ（補充収縮・接合部性）", at: 755, band: [700, 796],
+          scene: {sept: true, apex: true, wallR: 0.55, vec: true},
+          text: "心室は、放っておくと止まってしまいます。そこで房室結節の近くが代わりに電気を出します（補充収縮）。高速道路を通るのでQRSは<b>細い形</b>ですが、ペースはゆっくり（40回/分）です。" },
+        { title: "P波とQRS波が無関係に現れる", at: 1815, band: [1760, 2600],
+          scene: {ra: 0.6, la: 0.35, dot: [174, 163], dotOp: 0.4},
+          text: "波形を見ると、P波とQRS波が互いに無関係な間隔で現れます（房室解離）。心房のペースと心室のペースが別々であることが、3度房室ブロックの証拠です。" }
+      ]};
+  }
+  /* sablock */
+  return { win: [0, 3150],
+    sources: [srcP(210)].concat(srcQRS(380), [srcP(1010)], srcQRS(1180), [srcP(2610)], srcQRS(2780)),
+    phases: [
+      { title: "伝わる拍：ふだんの1拍", at: 265, band: [210, 325],
+        scene: {ra: 0.55, la: 0.3, vec: true},
+        text: "洞結節（出発点）が発火すると、電気は心房に広がってP波が出ます。ふだんはこれが規則正しく（0.8秒ごと）繰り返されます。" },
+      { title: "発火しても出られない拍", at: 1900, band: [1800, 2600],
+        scene: {spark: true, saRing: true},
+        text: "洞結節はちゃんと発火しています（断面図の光るマーク）。でも電気が洞結節の<b>出口で止められ</b>、心房が興奮しません。心電図に発火そのものは写らないので、<b>P波ごと1拍抜けて</b>見えます。波形の色帯の間、ずっと平らなままです。" },
+      { title: "休みの長さは PP のほぼ2倍", at: 2400, band: [1010, 2610],
+        scene: {},
+        text: "抜けた分だけ休みが長くなります。その長さは、ふだんのPP間隔（0.8秒）の<b>ほぼ2倍（1.6秒）</b>です。これがタイプII型の洞房ブロックの目安です。" }
+    ]};
+}
+function clearFx(){
+  for (const id of ["clipRAC", "clipLAC", "clipZSC", "clipZAC", "clipZWC"]) $(id).setAttribute("r", 0);
+  for (const id of ["excRA", "excLA", "zSept", "zApex", "zWall", "dotMain", "dotLB", "spark", "saRing", "dwellRing", "escRing", "xAVN", "xHis", "vecGroup", "vecGroupH", "phVec", "phVecH"]) $(id).setAttribute("opacity", 0);
+}
+function renderPhase(){
+  const P = state.phase; if (!P) return;
+  const ph = P.phases[state.phaseIdx];
+  clearFx();
+  const s = ph.scene || {};
+  if (s.ra){ $("clipRAC").setAttribute("r", (128 * s.ra).toFixed(1)); $("excRA").setAttribute("opacity", s.atriaOp !== undefined ? s.atriaOp : 0.8); }
+  if (s.la){ $("clipLAC").setAttribute("r", (118 * s.la).toFixed(1)); $("excLA").setAttribute("opacity", s.atriaOp !== undefined ? s.atriaOp : 0.8); }
+  const wop = s.wallOp !== undefined ? s.wallOp : 0.8;
+  if (s.sept){ $("clipZSC").setAttribute("r", 54); $("zSept").setAttribute("opacity", wop); }
+  if (s.apex){ $("clipZAC").setAttribute("r", 132); $("zApex").setAttribute("opacity", wop); }
+  if (s.wallR){ const zw = $("clipZWC"); zw.setAttribute("cx", 182); zw.setAttribute("cy", 240); zw.setAttribute("r", (30 + 172 * s.wallR).toFixed(1)); $("zWall").setAttribute("opacity", wop); }
+  if (s.slowWall){ const zw = $("clipZWC"); zw.setAttribute("cx", s.slowWall.cx); zw.setAttribute("cy", s.slowWall.cy); zw.setAttribute("r", s.slowWall.r); $("zWall").setAttribute("opacity", wop); }
+  if (s.dot){ const dm = $("dotMain"); dm.setAttribute("cx", s.dot[0]); dm.setAttribute("cy", s.dot[1]); dm.setAttribute("opacity", s.dotOp !== undefined ? s.dotOp : 1); }
+  if (s.spark){ $("spark").setAttribute("transform", "translate(141 64) scale(1.15)"); $("spark").setAttribute("opacity", 1); }
+  if (s.saRing){ $("saRing").setAttribute("r", 17); $("saRing").setAttribute("opacity", 0.95); }
+  if (s.dwell) $("dwellRing").setAttribute("opacity", 0.9);
+  if (s.escRingAt){ const er = $("escRing"); er.setAttribute("cx", s.escRingAt[0]); er.setAttribute("cy", s.escRingAt[1]); er.setAttribute("r", 14); er.setAttribute("opacity", 0.95); }
+  if (s.x === "avn") $("xAVN").setAttribute("opacity", 1);
+  if (s.x === "his") $("xHis").setAttribute("opacity", 1);
+  if (s.vec) drawVecInto(vecPartsAt(ph.at, P.sources), "phVec", "phVecLine", "phVecHead", "phVecH", "phVecLineH", "phVecHeadH");
+  $("phLabel").textContent = "フェーズ " + (state.phaseIdx + 1) + "/" + P.phases.length + "：" + ph.title;
+  $("phText").innerHTML = ph.text;
+  $("phPrev").disabled = state.phaseIdx === 0;
+  $("phNext").disabled = state.phaseIdx === P.phases.length - 1;
+  const dots = $("phDots").children;
+  for (let i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i === state.phaseIdx);
+  drawPhaseStrip();
+}
+function drawPhaseStrip(){
+  const P = state.phase; if (!P) return;
+  const ph = P.phases[state.phaseIdx];
+  const cv = stripCv, ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  if (!W) return;
+  const dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, W, H);
+  const w0 = P.win[0], w1 = P.win[1];
+  const pxPerMs = W / (w1 - w0);
+  const baseY = H * 0.58, gain = H * 0.34;
+  ctx.lineWidth = 1;
+  for (let tt = Math.ceil(w0/200)*200; tt < w1; tt += 200){
+    const x = (tt - w0) * pxPerMs;
+    ctx.strokeStyle = "rgba(22,50,79,0.16)";
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let tt = Math.ceil(w0/40)*40; tt < w1; tt += 40){
+    const x = (tt - w0) * pxPerMs;
+    ctx.strokeStyle = "rgba(22,50,79,0.05)";
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  const bx0 = (ph.band[0] - w0) * pxPerMs, bx1 = (ph.band[1] - w0) * pxPerMs;
+  ctx.fillStyle = "rgba(239,100,97,0.13)";
+  ctx.fillRect(bx0, 0, bx1 - bx0, H);
+  ctx.strokeStyle = "rgba(239,100,97,0.55)";
+  ctx.beginPath(); ctx.moveTo(bx0, 0); ctx.lineTo(bx0, H); ctx.moveTo(bx1, 0); ctx.lineTo(bx1, H); ctx.stroke();
+  ctx.strokeStyle = "rgba(22,50,79,0.25)";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(0, baseY); ctx.lineTo(W, baseY); ctx.stroke();
+  ctx.setLineDash([]);
+  const axis = LEADS[LEAD_IDX["II"]].axis;
+  ctx.beginPath();
+  let started = false;
+  const stepPx = Math.max(1.2, W / 420);
+  for (let x = 0; x <= W; x += stepPx){
+    const tt = w0 + x / pxPerMs;
+    const p = vecPartsAt(tt, P.sources);
+    const val = (p.a[0] + p.v[0]) * axis[0] + (p.a[1] + p.v[1]) * axis[1] + (p.a[2] + p.v[2]) * axis[2];
+    const y = baseY - val * gain;
+    if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = "#1f4e79"; ctx.lineWidth = Math.max(1.4, dpr * 1.1); ctx.lineJoin = "round"; ctx.stroke();
+  if (bx1 - bx0 > 100 * dpr / 2){
+    ctx.fillStyle = "#b03a37";
+    ctx.font = "700 " + Math.round(10.5 * dpr) + "px sans-serif";
+    let label = ph.title;
+    while (label.length > 4 && ctx.measureText(label).width > bx1 - bx0 - 8) label = label.slice(0, -1);
+    ctx.fillText(label, bx0 + 4, 13 * dpr);
+  }
+}
+function buildPhaseDots(){
+  const pd = $("phDots");
+  pd.innerHTML = "";
+  state.phase.phases.forEach((ph, i)=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "フェーズ" + (i + 1));
+    b.addEventListener("click", ()=>{ state.phaseIdx = i; renderPhase(); });
+    pd.appendChild(b);
+  });
+}
+function rebuildPhase(){
+  state.phase = buildPhases(state.pat, state.escKind);
+  state.phaseIdx = 0;
+  buildPhaseDots();
+  renderPhase();
+}
+function setPhaseMode(on){
+  state.phaseMode = on;
+  $("modeLive").classList.toggle("on", !on);
+  $("modePhase").classList.toggle("on", on);
+  $("phaseUI").style.display = on ? "block" : "none";
+  document.querySelectorAll("#secCard .liveOnly").forEach(el => { el.style.display = on ? "none" : ""; });
+  $("leadGrid").style.display = on ? "none" : "";
+  $("leadNote").style.display = on ? "none" : "";
+  if (on){
+    $("focusName").textContent = "II 誘導（フェーズ表示）";
+    $("focusNote").innerHTML = "色帯が、いま見ているフェーズの部分です。<br>「前へ」「次へ」で1場面ずつ進めます。";
+    rebuildPhase();
+  } else {
+    $("focusName").textContent = state.focusLead + " 誘導（拡大）";
+    $("focusNote").innerHTML = "誘導名の横の矢印は、その誘導が眺める向きです。<br>太い目盛り1つが0.2秒。気になる誘導を押すと拡大できます。";
+    clearFx();
+    resetSim();
+    if (!state.playing){ state.playing = true; $("btnPlay").textContent = "一時停止"; }
+  }
+}
+$("modeLive").addEventListener("click", ()=>{ if (state.phaseMode) setPhaseMode(false); });
+$("modePhase").addEventListener("click", ()=>{ if (!state.phaseMode) setPhaseMode(true); });
+$("phPrev").addEventListener("click", ()=>{ if (state.phaseIdx > 0){ state.phaseIdx--; renderPhase(); } });
+$("phNext").addEventListener("click", ()=>{ if (state.phase && state.phaseIdx < state.phase.phases.length - 1){ state.phaseIdx++; renderPhase(); } });
+
+/* ===== UI構築 ===== */
+function glyphSVG(L){
+  let a;
+  if (L.glyph !== undefined) a = L.glyph;
+  else a = L.glyphH - 90;
+  return "<svg width='15' height='15' viewBox='0 0 15 15'><g transform='rotate(" + a + " 7.5 7.5)'><path d='M2.5 7.5 H10.6 M8.2 4.9 L11.2 7.5 L8.2 10.1' fill='none' stroke='#5b6b78' stroke-width='1.4' stroke-linecap='round'/></g></svg>";
+}
+function buildUI(){
+  const pg = $("patGrid");
+  for (const key of Object.keys(PATTERNS)){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pat" + (key === state.pat ? " on" : "");
+    b.dataset.pat = key;
+    b.innerHTML = "<span class='nm'>" + PATTERNS[key].nm + "</span><span class='gl'>" + PATTERNS[key].gl + "</span>";
+    b.addEventListener("click", ()=> selectPattern(key));
+    pg.appendChild(b);
+  }
+  const lg = $("leadGrid");
+  LEADS.forEach((L, i)=>{
+    const d = document.createElement("div");
+    d.className = "leadCell" + (L.id === state.focusLead ? " on" : "");
+    d.dataset.lead = L.id;
+    d.innerHTML = "<div class='lh'><span class='ln'>" + L.id + "</span>" + glyphSVG(L) + "</div>";
+    const cv = document.createElement("canvas");
+    d.appendChild(cv);
+    d.addEventListener("click", ()=>{
+      state.focusLead = L.id;
+      document.querySelectorAll(".leadCell").forEach(c => c.classList.toggle("on", c.dataset.lead === L.id));
+      $("focusName").textContent = L.id + " 誘導（拡大）";
+    });
+    lg.appendChild(d);
+    leadCvs[i] = cv;
+  });
+  fitCanvas(stripCv, 112);
+  leadCvs.forEach(cv => fitCanvas(cv, 52));
+}
+function resetSim(){
+  const t = state.simNow;
+  state.sources = []; state.journeys = []; state.events = [];
+  state.ovA = null; state.ovV = null; state.caption = null;
+  state.fireCount = 0; state.wenkStep = 0;
+  state.counts = {fire: 0, conducted: 0, blocked: 0, escapes: 0};
+  state.lastAtr = []; state.lastVent = []; state.lastPR = null;
+  state.nextFireAt = t + 700; state.nextAtrialAt = t + 450; state.nextEscAt = t + 1250;
+  state.sparkT = state.ringT = state.escRingT = state.xAVNT = state.xHisT = -1e18;
+  state.lastEventKind = ""; state.lastEventAt = -1e18;
+  bufStart = sampleN;
+  $("chipPR").textContent = "—"; $("chipPP").textContent = "—"; $("chipRR").textContent = "—";
+  setOutcome("—", null);
+  clearFx();
+}
+function selectPattern(key){
+  state.pat = key;
+  document.querySelectorAll("button.pat").forEach(b => b.classList.toggle("on", b.dataset.pat === key));
+  $("escRow").style.display = key === "chb" ? "block" : "none";
+  $("whyTitle").textContent = PATTERNS[key].nm;
+  $("whyBody").innerHTML = PATTERNS[key].why;
+  if (state.phaseMode) rebuildPhase();
+  else resetSim();
+}
+$("escJ").addEventListener("click", ()=>{ state.escKind = "junctional"; $("escJ").classList.add("on"); $("escV").classList.remove("on"); if (state.pat === "chb"){ if (state.phaseMode) rebuildPhase(); else state.nextEscAt = state.simNow + 900; } });
+$("escV").addEventListener("click", ()=>{ state.escKind = "ventricular"; $("escV").classList.add("on"); $("escJ").classList.remove("on"); if (state.pat === "chb"){ if (state.phaseMode) rebuildPhase(); else state.nextEscAt = state.simNow + 900; } });
+$("escJ").classList.add("on");
+$("btnPlay").addEventListener("click", ()=>{
+  state.playing = !state.playing;
+  $("btnPlay").textContent = state.playing ? "一時停止" : "再生";
+});
+$("spdGroup").querySelectorAll("button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    state.speed = parseFloat(b.dataset.spd);
+    $("spdGroup").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  });
+});
+$("tglSys").addEventListener("click", ()=>{
+  state.showSys = !state.showSys;
+  $("sysGroup").style.display = state.showSys ? "" : "none";
+  $("tglSys").classList.toggle("on", state.showSys);
+});
+$("tglVec").addEventListener("click", ()=>{
+  state.showVec = !state.showVec;
+  $("tglVec").classList.toggle("on", state.showVec);
+});
+window.addEventListener("resize", ()=>{
+  fitCanvas(stripCv, 112);
+  leadCvs.forEach(cv => fitCanvas(cv, 52));
+  if (state.phaseMode) drawPhaseStrip();
+});
+
+/* ===== メインループ ===== */
+let lastTs = null, acc = 0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if (lastTs === null){ lastTs = ts; return; }
+  const dtReal = Math.min(ts - lastTs, 64); lastTs = ts;
+  if (state.phaseMode) return;
+  if (state.playing){
+    acc += dtReal * state.speed;
+    while (acc >= DT){
+      acc -= DT;
+      state.simNow += DT;
+      processEvents();
+      sampleAll();
+    }
+  }
+  renderFx();
+  drawECG();
+}
+buildUI();
+selectPattern("normal");
+window.__simApp = {
+  select: id => selectPattern(id),
+  setEscape: k => { if (k === "ventricular") $("escV").click(); else $("escJ").click(); },
+  setSpeed: x => { state.speed = x; },
+  play: () => { if (!state.playing) $("btnPlay").click(); },
+  pause: () => { if (state.playing) $("btnPlay").click(); },
+  enterPhase: () => { if (!state.phaseMode) setPhaseMode(true); },
+  exitPhase: () => { if (state.phaseMode) setPhaseMode(false); },
+  phaseSet: i => { if (state.phase){ state.phaseIdx = Math.max(0, Math.min(i, state.phase.phases.length - 1)); renderPhase(); } },
+  phaseNext: () => $("phNext").click(),
+  phasePrev: () => $("phPrev").click(),
+  getPhase: () => state.phaseMode && state.phase ? {idx: state.phaseIdx, count: state.phase.phases.length, title: state.phase.phases[state.phaseIdx].title} : null,
+  getState: () => ({
+    pattern: state.pat, escKind: state.escKind, simNow: Math.round(state.simNow),
+    caption: state.captionText, counts: Object.assign({}, state.counts),
+    lastEventKind: state.lastEventKind, lastEventAt: Math.round(state.lastEventAt),
+    overlayA: !!state.ovA, overlayV: !!state.ovV,
+    phaseMode: state.phaseMode,
+    phase: state.phaseMode && state.phase ? {idx: state.phaseIdx, count: state.phase.phases.length, title: state.phase.phases[state.phaseIdx].title} : null,
+    ready: true
+  }),
+  version: "proto-2"
+};
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
